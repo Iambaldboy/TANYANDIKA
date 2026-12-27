@@ -1,115 +1,2843 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tanya Andika — Asisten AI & Mode /jss (CV Java Super Sewing)</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TanyAndika 4D" />
+  <meta name="theme-color" content="#07131e" />
+  <title>TanyAndika 4D — Live Classroom & Mode /jss (CV Java Super Sewing)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            chalk: ['"Patrick Hand"', '"Caveat"', 'cursive'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            studio: {
+              deep: '#07131e',
+              mid: '#0d2334',
+              navy: '#0f2d3e',
+              cyan: '#38e4ff',
+              teal: '#14b8a6',
+              amber: '#fbbf24',
+              chalk: '#0a1d26',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;500;600&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS (XLSX) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Mammoth.js (DOCX) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(155deg, #07131e 0%, #0d2334 52%, #0f2d3e 100%);
+      color: #f0f9ff;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+    /* Three.js Canvas Layer */
+    #three-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism panels */
+    .glass {
+      background: rgba(10, 29, 44, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 228, 255, 0.18);
+      box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .glass-strong {
+      background: rgba(7, 19, 30, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(56, 228, 255, 0.25);
+    }
+
+    /* 3D Stage & Camera Presets */
+    #stage-viewport {
+      perspective: 1400px;
+      perspective-origin: 50% 44%;
+      overflow: hidden;
+    }
+    #stage-world {
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #andika-layer {
+      transform-style: preserve-3d;
+      transform: translateZ(36px);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    #board-layer {
+      transform-style: preserve-3d;
+      transform: translateZ(10px) rotateY(-4deg);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    /* Camera preset overrides */
+    .cam-andika #stage-world {
+      transform: scale(1.22) translate3d(20%, 6%, 40px);
+    }
+    .cam-andika #board-layer {
+      opacity: 0.28;
+      transform: translateZ(-40px) rotateY(-12deg) scale(0.92);
+    }
+    .cam-board #stage-world {
+      transform: scale(1.06) translate3d(-12%, 0%, 30px);
+    }
+    .cam-board #board-layer {
+      transform: translateZ(48px) rotateY(0deg);
+    }
+    .cam-board #andika-layer {
+      opacity: 0.25;
+      transform: translateZ(-30px) scale(0.88);
+    }
+
+    /* Chalkboard Texture & Glow */
+    .chalkboard-surface {
+      background-color: #0a1d26;
+      background-image:
+        radial-gradient(ellipse at 18% 22%, rgba(56, 228, 255, 0.08), transparent 55%),
+        radial-gradient(ellipse at 82% 78%, rgba(20, 184, 166, 0.08), transparent 55%),
+        linear-gradient(rgba(56, 228, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 228, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      box-shadow:
+        0 0 0 2px rgba(56, 228, 255, 0.28),
+        0 0 36px rgba(56, 228, 255, 0.14),
+        inset 0 0 42px rgba(0, 0, 0, 0.55);
+      transition: box-shadow 0.4s ease, background-color 0.4s ease;
+    }
+    .chalkboard-surface.jss-active {
+      background-color: #081e1c;
+      background-image:
+        radial-gradient(ellipse at 18% 22%, rgba(16, 185, 129, 0.12), transparent 55%),
+        radial-gradient(ellipse at 82% 78%, rgba(56, 228, 255, 0.09), transparent 55%),
+        linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+      box-shadow:
+        0 0 0 2px rgba(16, 185, 129, 0.52),
+        0 0 40px rgba(16, 185, 129, 0.22),
+        inset 0 0 42px rgba(0, 0, 0, 0.55);
+    }
+    .chalk-tray {
+      background: linear-gradient(180deg, rgba(56, 228, 255, 0.24) 0%, rgba(15, 45, 62, 0.92) 55%, rgba(7, 19, 30, 0.98) 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(56, 228, 255, 0.2);
+    }
+    .chalkboard-surface.jss-active .chalk-tray {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.28) 0%, rgba(10, 46, 40, 0.94) 55%, rgba(7, 19, 30, 0.98) 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Hologram Hand Floating Badge */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .float-soft { animation: floatSoft 4s ease-in-out infinite; }
+
+    /* Audio wave animation */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.32); opacity: 0.5; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-bar {
+      width: 3px;
+      height: 16px;
+      border-radius: 9999px;
+      background: linear-gradient(to top, #14b8a6, #38e4ff);
+      animation: wavePulse 0.8s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+
+    /* Subtle glowing text */
+    .chalk-glow-cyan { text-shadow: 0 0 12px rgba(56, 228, 255, 0.45); }
+    .chalk-glow-amber { text-shadow: 0 0 12px rgba(251, 191, 36, 0.4); }
+    .chalk-glow-emerald { text-shadow: 0 0 12px rgba(16, 185, 129, 0.5); }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 228, 255, 0.24); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 228, 255, 0.45); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Diagram arrow draw animation */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -16; }
+    }
+    .arrow-flow {
+      stroke-dasharray: 4 4;
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Mobile layout helpers */
+    @media (max-width: 1023px) {
+      #board-layer { transform: none !important; }
+      #andika-layer { transform: none !important; }
+      .cam-andika #stage-world,
+      .cam-board #stage-world { transform: none !important; }
+    }
+  </style>
 </head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-badge">TA</div>
+<body class="flex flex-col h-[100dvh] w-full overflow-hidden select-none">
+
+  <!-- Three.js Real-time WebGL Studio Background -->
+  <canvas id="three-bg"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="fixed top-16 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full px-4 md:px-0 pointer-events-none"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
         <div>
-          <h1>Tanya Andika</h1>
-          <p class="subtitle">AI Assistant &bull; Mode <code>/jss</code></p>
+          <h3 id="confirm-title" class="font-display font-semibold text-base">Konfirmasi</h3>
+          <p id="confirm-msg" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
         </div>
       </div>
-
-      <button id="newChatBtn" class="btn-primary full">+ Percakapan Baru</button>
-
-      <div class="sidebar-section">
-        <div class="section-label">Status Mode</div>
-        <div id="modeIndicator" class="mode-pill normal">Mode Umum</div>
-        <p class="hint">Ketik <code>/jss</code> di pesan untuk masuk ke basis SOP &amp; WI CV Java Super Sewing.</p>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="section-label">Pintasan Cepat /jss</div>
-        <div class="quick-list">
-          <button class="quick-btn" data-prompt="/jss cara batalin PO yang barangnya sudah diterima dan bill sudah posted">/jss Batal PO &amp; Bill</button>
-          <button class="quick-btn" data-prompt="/jss perbedaan peran admin operasional dan accounting eva">/jss Peran Admin vs EVA</button>
-          <button class="quick-btn" data-prompt="/jss cara rekonsiliasi bank klikbca pay-first">/jss Rekonsiliasi Bank BCA</button>
-          <button class="quick-btn" data-prompt="/jss alur maintenance scrap sparepart dan biaya perbaikan">/jss Maintenance &amp; Scrap</button>
-          <button class="quick-btn" data-prompt="/jss jadwal dan aturan stock opname per tanggal hitung">/jss Stock Opname</button>
-          <button class="quick-btn" data-prompt="/jss daftar 9 area sop dan wi cv java super sewing">/jss Peta 9 Area SOP/WI</button>
-        </div>
-      </div>
-
-      <div class="sidebar-footer">
-        <button id="openSettingsBtn" class="btn-secondary full">&#9881; Pengaturan Gemini API</button>
-        <p class="micro">Siap hosting di Firebase, Cloudflare, Netlify, atau GitHub Pages.</p>
-      </div>
-    </aside>
-
-    <main class="chat-area">
-      <header class="topbar">
-        <div class="topbar-info">
-          <span class="dot" id="headerDot"></span>
-          <span id="headerTitle">Tanya Andika — Siap Membantu</span>
-        </div>
-        <div class="topbar-actions">
-          <button id="toggleJssBtn" class="btn-chip" title="Aktif/nonaktifkan mode /jss">/jss Mode</button>
-          <button id="clearBtn" class="btn-chip subtle">Bersihkan</button>
-        </div>
-      </header>
-
-      <section id="messages" class="messages">
-        <div class="msg assistant">
-          <div class="avatar">A</div>
-          <div class="bubble">
-            <p>Halo! Saya <strong>Tanya Andika</strong>. Saat ini saya berada di <strong>Mode Umum</strong>.</p>
-            <p>Untuk mengaktifkan kecerdasan <strong>SOP &amp; WI CV Java Super Sewing</strong> (Odoo baru: <code>jss-odoo.evolabs.id</code>, mencakup 19 SOP &amp; 79 WI), cukup awali atau sertakan kata kunci <code>/jss</code> di pertanyaan Anda.</p>
-            <div class="inline-examples">
-              <span class="tag">/jss cara perpanjangan sewa</span>
-              <span class="tag">/jss cetak faktur dan kirim WA</span>
-              <span class="tag">/jss urutan undo surat jalan</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <form id="chatForm" class="composer">
-        <textarea
-          id="userInput"
-          rows="1"
-          placeholder="Tulis pesan... (gunakan /jss untuk mode SOP & WI CV Java Super Sewing)"
-          autocomplete="off"
-        ></textarea>
-        <button type="submit" id="sendBtn" class="btn-send" aria-label="Kirim">Kirim</button>
-      </form>
-    </main>
-  </div>
-
-  <!-- Settings Modal -->
-  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="settingsTitle">Pengaturan Gemini AI (Opsional)</h2>
-        <button id="closeSettingsBtn" class="icon-btn" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p class="modal-desc">
-          Website ini sudah dilengkapi mesin pengetahuan <strong>SOP &amp; WI CV Java Super Sewing</strong> bawaan (langsung jalan tanpa API key). Jika ingin penalaran AI penuh untuk pertanyaan bebas, masukkan API key Gemini Anda (disimpan hanya di browser / <code>localStorage</code>).
-        </p>
-        <label class="field">
-          <span>Gemini API Key</span>
-          <input type="password" id="apiKeyInput" placeholder="AIza..." />
-        </label>
-        <label class="field">
-          <span>Model Gemini</span>
-          <input type="text" id="modelInput" value="gemini-2.5-flash" />
-        </label>
-        <div class="modal-actions">
-          <button id="saveSettingsBtn" class="btn-primary">Simpan Pengaturan</button>
-          <button id="resetKeyBtn" class="btn-secondary">Hapus API Key</button>
-        </div>
-        <p id="settingsStatus" class="status-text"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" class="px-4 py-2 text-xs rounded-xl border border-slate-500/30 hover:bg-white/10 transition">Batal</button>
+        <button id="confirm-ok" class="px-4 py-2 text-xs font-semibold rounded-xl bg-cyan-400 text-slate-950 hover:bg-cyan-300 transition">Ya, Lanjutkan</button>
       </div>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Edit Task Modal -->
+  <div id="edit-task-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-semibold text-sm flex items-center gap-2">
+          <i data-lucide="pencil" class="w-4 h-4 text-cyan-400"></i>
+          <span>Edit Tugas</span>
+        </h3>
+        <button id="edit-task-close" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="edit-task-form" class="space-y-3 select-text">
+        <input type="hidden" id="edit-task-id" />
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Judul Tugas</label>
+          <input type="text" id="edit-task-title" required class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-cyan-400/25 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/40" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Jadwal (WIB)</label>
+            <input type="datetime-local" id="edit-task-due" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-cyan-400/25 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/40" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Prioritas</label>
+            <select id="edit-task-priority" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-cyan-400/25 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/40">
+              <option value="tinggi">Tinggi</option>
+              <option value="sedang">Sedang</option>
+              <option value="rendah">Rendah</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Catatan</label>
+          <textarea id="edit-task-notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-cyan-400/25 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/40 resize-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="edit-task-cancel" class="px-4 py-2 text-xs rounded-xl border border-slate-500/30 hover:bg-white/10 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 hover:opacity-90 transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Collapsible History Drawer -->
+  <aside id="history-drawer" class="fixed top-0 right-0 bottom-0 w-full max-w-sm z-[70] glass-strong border-l border-cyan-400/25 transform translate-x-full transition-transform duration-300 flex flex-col pt-safe pb-safe">
+    <div class="p-4 border-b border-cyan-400/15 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="history" class="w-4 h-4 text-cyan-400"></i>
+        <h3 class="font-display font-semibold text-sm">Riwayat Pelajaran & Obrolan</h3>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="drawer-clear-btn" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 transition" title="Hapus riwayat"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        <button id="drawer-close-btn" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+    <div id="history-list" class="flex-1 overflow-y-auto p-3 space-y-2.5 select-text"></div>
+  </aside>
+  <div id="drawer-backdrop" class="fixed inset-0 z-[65] bg-slate-950/50 hidden"></div>
+
+  <!-- ==================== TOP BAR (SLIM GLASS NAV) ==================== -->
+  <header class="relative z-40 shrink-0 pt-safe px-3 md:px-5 h-14 flex items-center justify-between gap-2 glass border-b border-cyan-400/15 rounded-none">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div id="brand-badge-slot" class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400/25 to-teal-500/20 border border-cyan-400/45 flex items-center justify-center shrink-0 overflow-hidden shadow-lg shadow-cyan-500/10">
+        <span class="font-display font-extrabold text-sm text-cyan-300 tracking-tight">TA</span>
+      </div>
+      <div class="min-w-0 leading-tight">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-display font-bold text-sm md:text-base tracking-tight truncate">TanyAndika <span class="text-cyan-400">4D</span></h1>
+          <span id="state-pill" class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/35">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>Siap
+          </span>
+        </div>
+        <p id="header-clock" class="font-mono text-[10px] text-cyan-200/75 truncate">--:--:-- WIB</p>
+      </div>
+    </div>
+
+    <!-- Desktop Glass Pill Nav -->
+    <nav class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-950/55 border border-cyan-400/20">
+      <button data-tab="stage" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <i data-lucide="presentation" class="w-3.5 h-3.5"></i>Panggung 4D
+      </button>
+      <button data-tab="tasks" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <i data-lucide="calendar-check-2" class="w-3.5 h-3.5"></i>Jadwal
+        <span id="nav-task-badge" class="text-[10px] px-1.5 rounded-full bg-cyan-400/20 text-cyan-300 font-mono">0</span>
+      </button>
+      <button data-tab="briefing" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <i data-lucide="cloud-sun" class="w-3.5 h-3.5"></i>Briefing
+      </button>
+      <button data-tab="focus" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <i data-lucide="timer" class="w-3.5 h-3.5"></i>Fokus
+      </button>
+      <button data-tab="settings" class="nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>SOP & Setelan
+      </button>
+    </nav>
+
+    <!-- Right Utilities -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="top-jss-toggle" class="px-2.5 py-1 rounded-full border text-[10px] sm:text-[11px] font-bold flex items-center gap-1 transition bg-slate-950/60 border-cyan-400/25 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-300" title="Klik untuk aktif/nonaktifkan Mode /jss (SOP & WI CV Java Super Sewing)">
+        <span id="top-jss-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+        <span>/jss</span>
+      </button>
+      <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/55 border border-amber-400/25 text-[11px] font-semibold">
+        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span id="top-streak" class="text-amber-300">1 hr</span>
+        <span class="text-slate-500">•</span>
+        <span id="top-level" class="text-cyan-300 font-mono">Lv.1</span>
+      </div>
+      <span id="storage-dot" class="w-2 h-2 rounded-full bg-amber-400" title="Status penyimpanan"></span>
+      <button id="open-history-btn" class="p-2 rounded-xl hover:bg-white/10 text-cyan-200 transition flex items-center gap-1" title="Riwayat Obrolan & Papan">
+        <i data-lucide="history" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
+
+    <!-- ==================== TAB 1: PANGGUNG 4D ==================== -->
+    <section id="tab-stage" class="tab-panel flex flex-col flex-1 min-h-0 relative">
+      <!-- Drag & Drop Overlay -->
+      <div id="stage-drop-overlay" class="hidden absolute inset-2 z-50 rounded-3xl border-2 border-dashed border-cyan-300 bg-[#07131e]/88 backdrop-blur-md flex-col items-center justify-center pointer-events-none">
+        <i data-lucide="upload-cloud" class="w-12 h-12 text-cyan-300 mb-2 animate-bounce"></i>
+        <p class="font-display text-lg font-bold text-white">Lepaskan file ke Papan Tulis</p>
+        <p class="text-xs text-cyan-200/80 mt-1">PDF, Gambar, XLSX, DOCX, TXT, MD, CSV, atau JSON</p>
+      </div>
+
+      <!-- Camera Preset Pills (Top Right of Stage) & Mobile View Toggle -->
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 md:px-5 pt-2 z-30">
+        <!-- Mobile Quick View Switch -->
+        <div class="flex lg:hidden items-center gap-1 p-1 rounded-full bg-slate-950/65 border border-cyan-400/20">
+          <button data-mobile-view="both" class="mob-view-btn px-2.5 py-1 rounded-full text-[10px] font-semibold bg-cyan-400/20 text-cyan-300">Keduanya</button>
+          <button data-mobile-view="andika" class="mob-view-btn px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-300">Andika</button>
+          <button data-mobile-view="board" class="mob-view-btn px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-300">Papan</button>
+        </div>
+        <!-- Desktop Status Hint -->
+        <div class="hidden lg:flex items-center gap-2 text-[11px] text-cyan-200/70">
+          <i data-lucide="move-3d" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span id="stage-hint-text">Gerakkan kursor untuk paralaks 3D • Ketik <code class="text-emerald-300 font-mono">/jss</code> untuk SOP & WI CV Java Super Sewing</span>
+        </div>
+        <!-- Camera Angle Pills -->
+        <div class="flex items-center gap-1 p-1 rounded-full bg-slate-950/65 border border-cyan-400/20 overflow-x-auto no-scrollbar">
+          <button data-cam="studio" class="cam-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition">Studio</button>
+          <button data-cam="andika" class="cam-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition">Fokus Andika</button>
+          <button data-cam="board" class="cam-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition">Fokus Papan</button>
+          <button data-cam="orbital" class="cam-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition">Orbital 3D</button>
+        </div>
+      </div>
+
+      <!-- 3D Perspective Stage Viewport -->
+      <div id="stage-viewport" class="flex-1 min-h-0 px-3 md:px-5 py-2 flex items-stretch justify-center relative">
+        <div id="stage-world" class="w-full h-full max-w-[1440px] flex flex-col lg:flex-row items-stretch gap-2 lg:gap-4 min-h-0">
+
+          <!-- LEFT: LIVE RIGGED ANDIKA 4D (~36% Desktop) -->
+          <div id="andika-layer" class="lg:w-[36%] h-[200px] sm:h-[235px] lg:h-full shrink-0 flex flex-col items-center justify-end relative">
+            <!-- Speech Caption Bubble (Live Spoken Reply) -->
+            <div id="andika-speech-bubble" class="hidden absolute top-1 left-1 right-1 lg:left-2 lg:right-2 z-20 glass-strong rounded-2xl px-3.5 py-2 border-cyan-400/35 shadow-xl">
+              <div class="flex items-start gap-2">
+                <div class="flex items-center gap-0.5 h-4 shrink-0 mt-0.5" id="bubble-wave">
+                  <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                </div>
+                <p id="andika-speech-text" class="text-[11px] lg:text-xs leading-snug text-cyan-50 line-clamp-3 select-text"></p>
+              </div>
+            </div>
+
+            <!-- Rigged Character SVG Container -->
+            <div id="andika-rig-wrap" class="w-full h-full max-w-[380px] flex items-end justify-center cursor-pointer relative">
+              <!-- Thinking Orbit Nodes (visible only in thinking state) -->
+              <div id="thinking-nodes" class="hidden absolute top-[14%] right-[14%] z-20 pointer-events-none">
+                <div class="relative w-12 h-12">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-300 absolute top-0 left-4 animate-ping"></span>
+                  <span class="w-2 h-2 rounded-full bg-amber-300 absolute bottom-1 left-1 animate-pulse"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-teal-300 absolute top-4 right-0 animate-bounce"></span>
+                </div>
+              </div>
+
+              <!-- Optional Reference Portrait Hologram Badge -->
+              <div id="ref-portrait-badge" class="hidden absolute bottom-16 left-2 z-20 w-16 h-16 rounded-2xl overflow-hidden border-2 border-cyan-300/60 shadow-lg shadow-cyan-500/20 float-soft">
+                <img id="ref-portrait-img" src="watermarked_img_3029629352007292842.jpg" alt="Andika" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                <div class="hidden w-full h-full bg-slate-900 flex items-center justify-center font-display font-bold text-cyan-300">TA</div>
+              </div>
+
+              <svg id="andika-svg" viewBox="0 0 360 440" class="w-full h-full overflow-visible drop-shadow-[0_14px_30px_rgba(0,0,0,0.65)]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="skinGrad" cx="46%" cy="38%" r="60%">
+                    <stop offset="0%" stop-color="#f2c4a2"/>
+                    <stop offset="68%" stop-color="#dc9e76"/>
+                    <stop offset="100%" stop-color="#b97852"/>
+                  </radialGradient>
+                  <radialGradient id="hairGrad" cx="42%" cy="28%" r="70%">
+                    <stop offset="0%" stop-color="#5a3827"/>
+                    <stop offset="55%" stop-color="#362016"/>
+                    <stop offset="100%" stop-color="#1e110b"/>
+                  </radialGradient>
+                  <linearGradient id="jacketMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#154759"/>
+                    <stop offset="55%" stop-color="#0d2a3d"/>
+                    <stop offset="100%" stop-color="#071724"/>
+                  </linearGradient>
+                  <linearGradient id="jacketTeal" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#22d3ee"/>
+                    <stop offset="100%" stop-color="#0d9488"/>
+                  </linearGradient>
+                  <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Glowing Podium Ring -->
+                <ellipse id="podium-outer" cx="170" cy="422" rx="108" ry="14" fill="rgba(56,228,255,0.14)" stroke="#38e4ff" stroke-opacity="0.4" stroke-width="1.5"/>
+                <ellipse id="podium-inner" cx="170" cy="422" rx="74" ry="8" fill="rgba(20,184,166,0.2)"/>
+
+                <!-- FULL BODY GROUP (Breathing + Leaning) -->
+                <g id="rig-body" transform="translate(0,0)">
+                  <!-- Left Arm (Holds small holographic schedule card when idle/speaking) -->
+                  <g id="rig-left-arm" transform="translate(106,256)">
+                    <path id="left-upper-arm" d="M0,0 C-18,22 -30,44 -28,74" fill="none" stroke="#103647" stroke-width="34" stroke-linecap="round"/>
+                    <path d="M0,0 C-18,22 -30,44 -28,74" fill="none" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round"/>
+                    <g id="left-forearm" transform="translate(-28,74)">
+                      <path d="M0,0 C-4,18 6,34 26,38" fill="none" stroke="#133f52" stroke-width="26" stroke-linecap="round"/>
+                      <circle cx="30" cy="39" r="12" fill="url(#skinGrad)"/>
+                      <!-- Mini Hologram Card Floating above Left Hand -->
+                      <g id="left-holo-card" class="float-soft" transform="translate(-14,-36)">
+                        <rect id="holo-card-rect" x="0" y="0" width="66" height="44" rx="8" fill="rgba(10,36,52,0.78)" stroke="#38e4ff" stroke-width="1.4" filter="url(#neonGlow)"/>
+                        <rect x="8" y="9" width="16" height="14" rx="3" fill="#fbbf24" opacity="0.88"/>
+                        <line x1="30" y1="12" x2="56" y2="12" stroke="#38e4ff" stroke-width="2.4" stroke-linecap="round"/>
+                        <line x1="30" y1="20" x2="48" y2="20" stroke="#14b8a6" stroke-width="2.2" stroke-linecap="round"/>
+                        <polyline points="8,34 18,29 28,35 38,26 48,33 58,28" fill="none" stroke="#38e4ff" stroke-width="1.8" stroke-linecap="round"/>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- Torso / Tech Jacket -->
+                  <g id="rig-torso">
+                    <path d="M98,418 L104,264 C106,236 128,224 170,224 C212,224 234,236 236,264 L242,418 Z" fill="url(#jacketMain)" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.5"/>
+                    <!-- Teal Shoulder Accent Panels -->
+                    <path d="M104,264 C108,238 128,226 150,225 L142,298 L101,316 Z" fill="url(#jacketTeal)" opacity="0.32"/>
+                    <path d="M236,264 C232,238 212,226 190,225 L198,298 L239,316 Z" fill="url(#jacketTeal)" opacity="0.32"/>
+                    <!-- High Collar -->
+                    <path d="M132,230 Q170,248 208,230 L212,208 Q170,222 128,208 Z" fill="#0c2b3c" stroke="#38e4ff" stroke-width="1.4" stroke-opacity="0.5"/>
+                    <!-- Dark Indigo Inner Shirt -->
+                    <path d="M144,230 L170,350 L196,230 Z" fill="#0d1b36"/>
+                    <!-- Zipper Neon Line -->
+                    <line x1="170" y1="242" x2="170" y2="416" stroke="#38e4ff" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="4 3"/>
+                    <!-- Glowing TA Triangle Chest Emblem -->
+                    <g transform="translate(170,294)" filter="url(#neonGlow)">
+                      <polygon points="0,-18 18,12 -18,12" fill="rgba(56,228,255,0.12)" stroke="#38e4ff" stroke-width="1.8"/>
+                      <text x="0" y="7" text-anchor="middle" fill="#e0f7ff" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="12" letter-spacing="0.5">TA</text>
+                    </g>
+                    <!-- Small Chest Badge -->
+                    <polygon points="208,274 218,290 198,290" fill="none" stroke="#14b8a6" stroke-width="1.5" opacity="0.75"/>
+                  </g>
+
+                  <!-- Neck & Head -->
+                  <g id="rig-head" transform="translate(170,152)">
+                    <!-- Neck -->
+                    <rect x="-16" y="34" width="32" height="36" rx="12" fill="url(#skinGrad)"/>
+                    <path d="M-16,44 Q0,58 16,44" fill="rgba(0,0,0,0.18)"/>
+
+                    <!-- Back Curly Hair Mass (Spring Sway) -->
+                    <g id="rig-hair-back">
+                      <ellipse cx="-40" cy="-10" rx="22" ry="26" fill="#28160f"/>
+                      <ellipse cx="40" cy="-10" rx="22" ry="26" fill="#28160f"/>
+                      <ellipse cx="0" cy="-36" rx="52" ry="34" fill="#2b1810"/>
+                    </g>
+
+                    <!-- Ears -->
+                    <ellipse cx="-47" cy="2" rx="9" ry="14" fill="#d39269"/>
+                    <ellipse cx="47" cy="2" rx="9" ry="14" fill="#c9855d"/>
+
+                    <!-- Face Shape -->
+                    <path d="M-46,-18 C-48,-54 48,-54 46,-18 C45,16 32,46 0,50 C-32,46 -45,16 -46,-18 Z" fill="url(#skinGrad)"/>
+
+                    <!-- Soft Cheek Blush -->
+                    <ellipse cx="-24" cy="14" rx="10" ry="5" fill="#e17055" opacity="0.18"/>
+                    <ellipse cx="24" cy="14" rx="10" ry="5" fill="#e17055" opacity="0.18"/>
+
+                    <!-- Cyber Circuit Line on Right Temple/Cheek -->
+                    <g id="rig-circuit" stroke="#38e4ff" fill="none" stroke-width="1.8" stroke-linecap="round" opacity="0.72" filter="url(#neonGlow)">
+                      <path d="M-44,-8 L-34,-8 L-28,0 L-28,12"/>
+                      <circle cx="-28" cy="14" r="2.2" fill="#38e4ff"/>
+                      <rect x="-50" y="-12" width="6" height="18" rx="3" fill="#0d2a3d" stroke="#38e4ff" stroke-width="1.4"/>
+                    </g>
+
+                    <!-- Eyebrows (Expressive) -->
+                    <path id="rig-brow-l" d="M-28,-16 Q-18,-23 -7,-16" fill="none" stroke="#2d1a11" stroke-width="4.2" stroke-linecap="round"/>
+                    <path id="rig-brow-r" d="M7,-16 Q18,-23 28,-16" fill="none" stroke="#2d1a11" stroke-width="4.2" stroke-linecap="round"/>
+
+                    <!-- Eyes Group (Blink + Pupil Tracking) -->
+                    <g id="rig-eyes">
+                      <!-- Left Eye -->
+                      <g transform="translate(-17,-2)">
+                        <ellipse rx="10" ry="11" fill="#ffffff"/>
+                        <g id="pupil-l">
+                          <circle cx="0" cy="0" r="6" fill="#3e2417"/>
+                          <circle cx="0" cy="0" r="3" fill="#120905"/>
+                          <circle cx="2.2" cy="-2.4" r="2" fill="#ffffff"/>
+                        </g>
+                        <rect id="lid-l" x="-11" y="-12" width="22" height="0" fill="#dc9e76" rx="4"/>
+                      </g>
+                      <!-- Right Eye -->
+                      <g transform="translate(17,-2)">
+                        <ellipse rx="10" ry="11" fill="#ffffff"/>
+                        <g id="pupil-r">
+                          <circle cx="0" cy="0" r="6" fill="#3e2417"/>
+                          <circle cx="0" cy="0" r="3" fill="#120905"/>
+                          <circle cx="2.2" cy="-2.4" r="2" fill="#ffffff"/>
+                        </g>
+                        <rect id="lid-r" x="-11" y="-12" width="22" height="0" fill="#dc9e76" rx="4"/>
+                      </g>
+                    </g>
+
+                    <!-- Nose -->
+                    <path d="M0,2 C-2,10 -5,14 0,16 C5,14 3,12 2,10" fill="none" stroke="#b67650" stroke-width="2" stroke-linecap="round"/>
+
+                    <!-- Dynamic Lip-Sync Mouth (Multi-Viseme) -->
+                    <g id="rig-mouth-group" transform="translate(0,28)">
+                      <path id="viseme-idle" d="M-16,0 Q0,11 16,0" fill="none" stroke="#7d432e" stroke-width="3" stroke-linecap="round"/>
+                      <path id="viseme-small" class="hidden" d="M-13,0 Q0,9 13,0 Q0,2 -13,0 Z" fill="#59221d" stroke="#7d432e" stroke-width="1.5"/>
+                      <g id="viseme-wide" class="hidden">
+                        <path d="M-15,-2 Q0,16 15,-2 Q0,2 -15,-2 Z" fill="#4f1b17" stroke="#7d432e" stroke-width="1.5"/>
+                        <path d="M-10,-1 Q0,3 10,-1" fill="#f8fafc"/>
+                        <ellipse cx="0" cy="8" rx="6" ry="3.5" fill="#d95f5b"/>
+                      </g>
+                      <ellipse id="viseme-o" class="hidden" cx="0" cy="2" rx="7" ry="8" fill="#4f1b17" stroke="#7d432e" stroke-width="1.8"/>
+                    </g>
+
+                    <!-- Front Curly / Wavy Hair (Signature TanyAndika Look) -->
+                    <g id="rig-hair-front">
+                      <path d="M-50,-16 C-56,-50 -30,-74 4,-74 C36,-74 58,-52 52,-14 C46,-32 34,-42 18,-36 C6,-48 -14,-44 -22,-34 C-34,-40 -46,-30 -50,-16 Z" fill="url(#hairGrad)"/>
+                      <circle cx="-36" cy="-42" r="17" fill="url(#hairGrad)"/>
+                      <circle cx="-12" cy="-56" r="19" fill="url(#hairGrad)"/>
+                      <circle cx="16" cy="-54" r="20" fill="url(#hairGrad)"/>
+                      <circle cx="38" cy="-40" r="17" fill="url(#hairGrad)"/>
+                      <path d="M-24,-40 Q-14,-20 -2,-30" fill="none" stroke="#3b2318" stroke-width="10" stroke-linecap="round"/>
+                      <path d="M8,-44 Q18,-22 28,-34" fill="none" stroke="#2f1a11" stroke-width="10" stroke-linecap="round"/>
+                      <path d="M-40,-48 C-26,-68 18,-72 42,-46" fill="none" stroke="#38e4ff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                  </g>
+
+                  <!-- RIGHT ARM: 2-SEGMENT INVERSE KINEMATICS (Points & Writes on Chalkboard) -->
+                  <g id="rig-ik-arm">
+                    <path id="ik-upper" d="M234,264 L276,296" fill="none" stroke="#103647" stroke-width="34" stroke-linecap="round"/>
+                    <path id="ik-upper-trim" d="M234,264 L276,296" fill="none" stroke="#38e4ff" stroke-opacity="0.4" stroke-width="2.2" stroke-linecap="round"/>
+                    <path id="ik-lower" d="M276,296 L318,266" fill="none" stroke="#144457" stroke-width="26" stroke-linecap="round"/>
+                    <g id="ik-hand" transform="translate(318,266)">
+                      <circle cx="0" cy="0" r="12" fill="url(#skinGrad)"/>
+                      <!-- Hologram Chalk Stylus -->
+                      <g id="ik-stylus" transform="rotate(-22)">
+                        <rect x="-2" y="-4" width="38" height="7" rx="3" fill="#0f2d3e" stroke="#38e4ff" stroke-width="1.4"/>
+                        <circle cx="38" cy="-0.5" r="4.5" fill="#fbbf24" filter="url(#neonGlow)"/>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- RIGHT: CHALKBOARD HOLO 4D (~64% Desktop) -->
+          <div id="board-layer" class="flex-1 min-h-0 flex flex-col">
+            <div id="chalkboard-frame" class="chalkboard-surface flex-1 min-h-0 rounded-2xl md:rounded-3xl flex flex-col relative overflow-hidden">
+              <!-- Board Header Bar -->
+              <div class="shrink-0 flex items-center justify-between gap-2 px-4 py-2.5 border-b border-cyan-400/15 bg-slate-950/35">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="flex gap-1.5 shrink-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                  </span>
+                  <span id="board-jss-badge" class="hidden shrink-0 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-300 tracking-wide">MODE JSS</span>
+                  <h2 id="board-title" class="font-chalk text-lg md:text-xl text-cyan-300 chalk-glow-cyan truncate">Papan Tulis TanyAndika</h2>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="draw-mode-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/35">Mode Coret Aktif</span>
+                  <button id="board-speed-btn" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-mono text-cyan-200 transition" title="Kecepatan tulis">1x</button>
+                  <button id="board-play-btn" class="p-1.5 rounded-lg bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-300 transition" title="Play / Pause penulisan"><i data-lucide="pause" class="w-3.5 h-3.5"></i></button>
+                  <button id="board-replay-btn" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition" title="Tulis Ulang"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+
+              <!-- Board Writable Content Area + Spark & Drawing Canvas Overlays -->
+              <div id="board-stage-inner" class="relative flex-1 min-h-0 overflow-y-auto px-4 md:px-6 py-4 select-text">
+                <!-- Welcome Empty State with Demo Buttons -->
+                <div id="board-empty" class="h-full flex flex-col items-center justify-center text-center max-w-xl mx-auto py-4">
+                  <p class="font-chalk text-2xl md:text-3xl text-cyan-200 chalk-glow-cyan">Halo! Mau belajar, atur jadwal, atau cek SOP JSS?</p>
+                  <p class="text-xs md:text-sm text-slate-300/85 mt-2 leading-relaxed">
+                    Ketik <code class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[11px]">/jss</code> untuk masuk ke mode <strong>SOP &amp; WI CV Java Super Sewing</strong> (19 SOP, 79 WI — Odoo baru). Ketik <code class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-mono text-[11px]">/selesai</code> untuk kembali ke Mode Umum.
+                  </p>
+                  <div class="flex flex-wrap justify-center gap-2 mt-5">
+                    <button data-demo="jss_batal" class="demo-btn px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-semibold text-emerald-200 transition flex items-center gap-1.5">
+                      <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>Demo /jss: Batal PO &amp; Bill
+                    </button>
+                    <button data-demo="timeblock" class="demo-btn px-3.5 py-2 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/40 text-xs font-semibold text-cyan-200 transition flex items-center gap-1.5">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Demo: Bagi Waktu 24 Jam
+                    </button>
+                    <button data-demo="digital" class="demo-btn px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-semibold text-amber-200 transition flex items-center gap-1.5">
+                      <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>Demo: Alur Produk Digital
+                    </button>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-3">Basis lokal <code class="font-mono">/jss</code> langsung jalan tanpa API Key. Tambahkan <strong>Gemini API Key</strong> di tab <em>SOP &amp; Setelan</em> untuk penalaran AI penuh.</p>
+                </div>
+
+                <!-- Dynamic Lesson Blocks rendered by Live Handwriting Engine -->
+                <div id="board-blocks" class="space-y-3 pb-6"></div>
+
+                <!-- Glowing Chalk Tip Cursor inside the board -->
+                <div id="chalk-cursor" class="hidden absolute w-3.5 h-3.5 rounded-full bg-amber-300 shadow-[0_0_16px_#fbbf24,0_0_28px_#38e4ff] pointer-events-none z-20 -translate-x-1/2 -translate-y-1/2"></div>
+
+                <!-- Particle Spark Overlay Canvas -->
+                <canvas id="chalk-spark-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+                <!-- Interactive User Drawing Canvas Overlay (Mode Coret) -->
+                <canvas id="user-draw-canvas" class="hidden absolute inset-0 w-full h-full z-30 cursor-crosshair touch-none"></canvas>
+              </div>
+
+              <!-- Chalk Tray Bottom Controls -->
+              <div class="chalk-tray shrink-0 px-3 md:px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-t border-cyan-400/25">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button id="board-draw-toggle" class="px-2.5 py-1 rounded-lg bg-slate-950/55 hover:bg-amber-400/20 border border-cyan-400/25 text-[11px] font-medium flex items-center gap-1 transition">
+                    <i data-lucide="pen-tool" class="w-3 h-3 text-amber-300"></i><span>Mode Coret</span>
+                  </button>
+                  <button id="board-ask-sketch-btn" class="hidden px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-bold flex items-center gap-1 transition hover:bg-amber-300">
+                    <i data-lucide="sparkles" class="w-3 h-3"></i><span>Tanya Andika soal coretan</span>
+                  </button>
+                  <button id="board-clear-sketch-btn" class="hidden px-2 py-1 rounded-lg bg-white/10 text-[11px] hover:bg-white/20 transition">Bersihkan Coretan</button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button id="board-copy-btn" class="p-1.5 rounded-lg hover:bg-white/10 text-cyan-200 transition" title="Salin Catatan Papan"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                  <button id="board-png-btn" class="p-1.5 rounded-lg hover:bg-white/10 text-cyan-200 transition" title="Unduh PNG Papan"><i data-lucide="image-down" class="w-3.5 h-3.5"></i></button>
+                  <button id="board-clear-btn" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition" title="Hapus Papan"><i data-lucide="eraser" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Input Dock -->
+      <div class="shrink-0 px-3 md:px-5 pt-1 pb-2 md:pb-3 mb-16 lg:mb-0 z-30">
+        <div class="max-w-5xl mx-auto space-y-2">
+          <!-- Prompt Quick Chips -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button class="stage-chip shrink-0 text-[11px] px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25 transition">/jss peta 9 area SOP & WI</button>
+            <button class="stage-chip shrink-0 text-[11px] px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25 transition">/jss batalin PO & bill</button>
+            <button class="stage-chip shrink-0 text-[11px] px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25 transition">/jss rekonsiliasi bank BCA</button>
+            <button class="stage-chip shrink-0 text-[11px] px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25 transition">/jss peran Admin vs EVA</button>
+            <button class="stage-chip shrink-0 text-[11px] px-3 py-1 rounded-full glass hover:text-cyan-300 transition">Ajari aturan bagi waktu 24 jam</button>
+            <button class="stage-chip shrink-0 text-[11px] px-3 py-1 rounded-full glass hover:text-cyan-300 transition">Catat meeting besok 09:00 prioritas tinggi</button>
+            <button class="stage-chip shrink-0 text-[11px] px-3 py-1 rounded-full glass hover:text-cyan-300 transition">Cek cuaca Semarang hari ini</button>
+          </div>
+
+          <!-- Pending File Attachment Pill -->
+          <div id="attachment-pill" class="hidden glass rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="file-text" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+              <span id="attachment-pill-name" class="truncate font-medium"></span>
+              <span id="attachment-pill-meta" class="text-[10px] text-slate-400 shrink-0"></span>
+            </div>
+            <button id="attachment-remove-btn" class="p-1 rounded-lg hover:bg-white/10 text-slate-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+
+          <!-- Main Form Dock -->
+          <form id="stage-form" class="glass-strong rounded-2xl p-2 flex items-center gap-1.5 md:gap-2 shadow-2xl">
+            <input type="file" id="stage-file-input" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.docx,.txt,.md,.csv,.json" />
+            <button type="button" id="stage-attach-btn" class="p-2.5 rounded-xl hover:bg-white/10 text-cyan-200 transition shrink-0" title="Lampirkan file"><i data-lucide="paperclip" class="w-4 h-4"></i></button>
+            <button type="button" id="stage-mic-btn" class="p-2.5 rounded-xl hover:bg-white/10 text-cyan-200 transition shrink-0" title="Bicara ke Andika (id-ID)"><i data-lucide="mic" class="w-4 h-4"></i></button>
+            <input id="stage-input" type="text" placeholder="Tanya Andika... (ketik /jss untuk mode SOP & WI CV Java Super Sewing)" class="flex-1 min-w-0 bg-transparent px-2 py-2 text-xs md:text-sm text-white placeholder-slate-400 focus:outline-none select-text" />
+            <button type="button" id="stage-tts-btn" class="p-2.5 rounded-xl bg-teal-500/15 text-teal-300 hover:bg-teal-500/25 transition shrink-0" title="Suara Andika (TTS)"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+            <button type="submit" id="stage-send-btn" class="px-3.5 md:px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 hover:opacity-90 disabled:opacity-50 transition shrink-0">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Kirim</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: JADWAL & TUGAS ==================== -->
+    <section id="tab-tasks" class="tab-panel hidden flex-1 overflow-y-auto px-4 md:px-8 py-6 pb-28 lg:pb-8 select-text">
+      <div class="max-w-4xl mx-auto space-y-5">
+        <div class="glass rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="relative w-14 h-14 shrink-0">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,228,255,0.16)" stroke-width="6"/>
+                <circle id="tasks-ring" cx="32" cy="32" r="26" fill="none" stroke="#38e4ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="transition-all duration-500"/>
+              </svg>
+              <span id="tasks-pct" class="absolute inset-0 flex items-center justify-center font-mono text-[11px] font-bold text-cyan-300">0%</span>
+            </div>
+            <div>
+              <h2 class="font-display text-xl font-bold">Jadwal & Tugas</h2>
+              <p class="text-xs text-slate-300 mt-0.5"><span id="tasks-xp-label" class="text-cyan-300 font-semibold">Level 1 • 0 XP</span> • <span id="tasks-streak-label" class="text-amber-300 font-semibold">1 hari streak</span></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="tasks-notif-btn" class="px-3 py-2 rounded-xl bg-teal-500/15 border border-teal-400/30 text-teal-200 text-xs font-medium flex items-center gap-1.5"><i data-lucide="bell" class="w-3.5 h-3.5"></i><span>Notifikasi</span></button>
+            <button id="tasks-ics-btn" class="px-3 py-2 rounded-xl glass text-xs font-medium flex items-center gap-1.5 hover:text-cyan-300"><i data-lucide="calendar-arrow-down" class="w-3.5 h-3.5"></i><span>Ekspor .ics</span></button>
+            <button id="tasks-backup-btn" class="px-3 py-2 rounded-xl glass text-xs font-medium flex items-center gap-1.5 hover:text-cyan-300"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Backup</span></button>
+            <button id="tasks-import-btn" class="px-3 py-2 rounded-xl glass text-xs font-medium flex items-center gap-1.5 hover:text-cyan-300"><i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Impor</span></button>
+            <input type="file" id="tasks-import-input" class="hidden" accept=".json" />
+          </div>
+        </div>
+
+        <form id="add-task-form" class="glass rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+            <input id="task-title" type="text" required placeholder="Judul tugas baru..." class="md:col-span-6 px-3.5 py-2.5 rounded-xl bg-slate-950/60 border border-cyan-400/20 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/40" />
+            <input id="task-due" type="datetime-local" class="md:col-span-3 px-3 py-2.5 rounded-xl bg-slate-950/60 border border-cyan-400/20 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/40" />
+            <select id="task-prio" class="md:col-span-2 px-3 py-2.5 rounded-xl bg-slate-950/60 border border-cyan-400/20 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/40">
+              <option value="tinggi">Tinggi</option>
+              <option value="sedang" selected>Sedang</option>
+              <option value="rendah">Rendah</option>
+            </select>
+            <button type="submit" class="md:col-span-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 font-bold flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4"></i></button>
+          </div>
+          <input id="task-notes" type="text" placeholder="Catatan opsional..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950/50 border border-cyan-400/15 text-xs focus:outline-none" />
+        </form>
+
+        <div class="flex flex-wrap gap-1.5 glass p-1 rounded-xl w-fit">
+          <button data-tfilter="all" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium">Semua</button>
+          <button data-tfilter="active" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium">Aktif</button>
+          <button data-tfilter="today" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium">Hari Ini</button>
+          <button data-tfilter="high" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium">Prioritas Tinggi</button>
+          <button data-tfilter="done" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium">Selesai</button>
+        </div>
+
+        <div id="tasks-container" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BRIEFING & CUACA ==================== -->
+    <section id="tab-briefing" class="tab-panel hidden flex-1 overflow-y-auto px-4 md:px-8 py-6 pb-28 lg:pb-8 select-text">
+      <div class="max-w-4xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-bold">Briefing & Cuaca</h2>
+            <p id="briefing-date" class="font-mono text-xs text-slate-300 mt-0.5"></p>
+          </div>
+          <button id="present-briefing-btn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90 transition shadow-lg">
+            <i data-lucide="presentation" class="w-4 h-4"></i>
+            <span>Presentasikan Briefing di Papan 4D</span>
+          </button>
+        </div>
+
+        <div class="glass rounded-3xl p-6 space-y-4 border-cyan-400/30">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs text-cyan-300 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i><span id="w-city">Semarang</span></p>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span id="w-temp" class="font-display text-4xl font-bold">--°C</span>
+                <span id="w-cond" class="text-sm text-cyan-100">Memuat...</span>
+              </div>
+              <p id="w-meta" class="text-[11px] font-mono text-slate-400 mt-1">Open-Meteo API</p>
+            </div>
+            <button id="w-refresh" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Perbarui</button>
+          </div>
+          <div id="w-forecast" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass rounded-2xl p-4 text-center"><p class="text-[11px] text-slate-400">Aktif</p><p id="st-active" class="font-display text-2xl font-bold text-cyan-300 mt-1">0</p></div>
+          <div class="glass rounded-2xl p-4 text-center"><p class="text-[11px] text-slate-400">Hari Ini</p><p id="st-today" class="font-display text-2xl font-bold text-teal-300 mt-1">0</p></div>
+          <div class="glass rounded-2xl p-4 text-center"><p class="text-[11px] text-slate-400">Tinggi</p><p id="st-high" class="font-display text-2xl font-bold text-amber-300 mt-1">0</p></div>
+          <div class="glass rounded-2xl p-4 text-center"><p class="text-[11px] text-slate-400">Selesai</p><p id="st-done" class="font-display text-2xl font-bold text-emerald-300 mt-1">0</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: RUANG FOKUS ==================== -->
+    <section id="tab-focus" class="tab-panel hidden flex-1 overflow-y-auto px-4 md:px-8 py-6 pb-28 lg:pb-8">
+      <div class="max-w-2xl mx-auto space-y-5 text-center">
+        <div>
+          <h2 class="font-display text-xl font-bold">Ruang Fokus Pomodoro</h2>
+          <p class="text-xs text-slate-300 mt-1">Selesaikan sesi untuk bonus <strong class="text-amber-300">+25 XP</strong>.</p>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-2">
+          <button data-fmin="25" class="fpreset px-4 py-1.5 rounded-full glass text-xs font-semibold text-cyan-300">25 mnt</button>
+          <button data-fmin="5" class="fpreset px-4 py-1.5 rounded-full glass text-xs font-semibold">5 mnt Rehat</button>
+          <button data-fmin="15" class="fpreset px-4 py-1.5 rounded-full glass text-xs font-semibold">15 mnt Cepat</button>
+          <div class="inline-flex items-center gap-1 glass px-2.5 py-1 rounded-full">
+            <input id="fcustom" type="number" min="1" max="120" value="40" class="w-11 bg-transparent text-xs font-mono text-center focus:outline-none select-text" />
+            <button id="fcustom-set" class="text-[11px] font-semibold text-cyan-300">Set</button>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-7 flex flex-col items-center">
+          <div class="relative w-56 h-56 flex items-center justify-center">
+            <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 240 240">
+              <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(56,228,255,0.14)" stroke-width="10"/>
+              <circle id="focus-ring" cx="120" cy="120" r="106" fill="none" stroke="#38e4ff" stroke-width="10" stroke-linecap="round" stroke-dasharray="666" stroke-dashoffset="0" class="transition-all duration-700"/>
+            </svg>
+            <div>
+              <p id="focus-clock" class="font-mono text-4xl font-bold">25:00</p>
+              <p id="focus-label" class="text-xs text-cyan-300 mt-1">Siap Fokus</p>
+            </div>
+          </div>
+          <div class="flex gap-2.5 mt-5">
+            <button id="focus-start" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 text-xs font-bold">Mulai</button>
+            <button id="focus-reset" class="px-4 py-2.5 rounded-xl glass text-xs font-medium">Reset</button>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-5 space-y-3 text-left">
+          <h3 class="font-display text-sm font-semibold flex items-center gap-2"><i data-lucide="headphones" class="w-4 h-4 text-cyan-400"></i>Suara Ambien Fokus (Web Audio API)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button data-amb="rain" class="amb-btn px-3 py-2.5 rounded-xl glass text-xs font-medium">Hujan Halus</button>
+            <button data-amb="drone" class="amb-btn px-3 py-2.5 rounded-xl glass text-xs font-medium">Drone Fokus</button>
+            <button data-amb="white" class="amb-btn px-3 py-2.5 rounded-xl glass text-xs font-medium">White Noise</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <i data-lucide="volume-1" class="w-4 h-4 text-slate-400"></i>
+            <input id="amb-vol" type="range" min="0" max="1" step="0.02" value="0.3" class="flex-1 accent-cyan-400" />
+            <span id="amb-vol-lbl" class="font-mono text-xs text-slate-300 w-9 text-right">30%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SOP & PENGATURAN ==================== -->
+    <section id="tab-settings" class="tab-panel hidden flex-1 overflow-y-auto px-4 md:px-8 py-6 pb-28 lg:pb-8 select-text">
+      <div class="max-w-4xl mx-auto space-y-5">
+        <h2 class="font-display text-xl font-bold">SOP, Koneksi AI & Pengaturan Studio 4D</h2>
+
+        <!-- Gemini API Key Card (for GitHub Pages standalone hosting) -->
+        <div class="glass rounded-2xl p-5 space-y-3 border-emerald-400/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-sm font-semibold flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-emerald-400"></i>Koneksi Gemini AI (Opsional untuk GitHub Pages)</h3>
+            <span id="api-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/35">Mode Lokal /jss Siap</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Saat di-hosting di <strong>GitHub Pages</strong>, masukkan API Key Gemini Anda agar penalaran AI penuh aktif (juga memadukan mode <code class="text-emerald-300">/jss</code> dengan AI). Key disimpan <strong>hanya di browser Anda</strong> (<code class="font-mono">localStorage</code>) dan tidak ikut diekspor ke file backup atau cloud.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+            <div class="md:col-span-6 relative">
+              <input id="set-api-key" type="password" placeholder="AIza... (API Key dari Google AI Studio)" class="w-full px-3 py-2 pr-16 rounded-xl bg-slate-950/70 border border-emerald-400/25 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
+              <button type="button" id="set-api-toggle" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded text-[10px] text-slate-400 hover:text-white">Lihat</button>
+            </div>
+            <div class="md:col-span-3">
+              <input id="set-api-model" type="text" list="gemini-model-list" value="gemini-3-flash-preview" placeholder="Nama model" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-cyan-400/25 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-cyan-400/40" />
+              <datalist id="gemini-model-list">
+                <option value="gemini-3-flash-preview"></option>
+                <option value="gemini-2.5-flash"></option>
+              </datalist>
+            </div>
+            <div class="md:col-span-3 flex gap-1.5">
+              <button type="button" id="set-api-save" class="flex-1 px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold hover:bg-emerald-300 transition">Simpan</button>
+              <button type="button" id="set-api-clear" class="px-3 py-2 rounded-xl glass text-xs text-rose-300 hover:bg-rose-500/15 transition">Hapus</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Voice & Audio -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <h3 class="font-display text-sm font-semibold flex items-center gap-2"><i data-lucide="volume-2" class="w-4 h-4 text-cyan-400"></i>Suara TTS & Efek Kapur</h3>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Pilih Suara (Bahasa Indonesia diutamakan)</label>
+              <select id="set-voice" class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-cyan-400/20 text-xs"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] text-slate-400">Kecepatan: <span id="set-rate-lbl">1.0x</span></label>
+                <input id="set-rate" type="range" min="0.7" max="1.4" step="0.05" value="1" class="w-full accent-cyan-400" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">Pitch: <span id="set-pitch-lbl">1.0</span></label>
+                <input id="set-pitch" type="range" min="0.7" max="1.4" step="0.05" value="1" class="w-full accent-cyan-400" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="set-chalk-sfx" class="px-3 py-1.5 rounded-xl glass text-xs font-medium">Suara Kapur: Aktif</button>
+              <button id="set-tts-auto" class="px-3 py-1.5 rounded-xl glass text-xs font-medium">Auto-TTS: Aktif</button>
+            </div>
+          </div>
+
+          <!-- Performance, City & Avatar -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <h3 class="font-display text-sm font-semibold flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-teal-400"></i>Visual 3D, Kota & Avatar</h3>
+            <div class="flex gap-2">
+              <input id="set-city" type="text" placeholder="Semarang" class="flex-1 px-3 py-2 rounded-xl bg-slate-950/70 border border-cyan-400/20 text-xs" />
+              <button id="set-city-save" class="px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 text-xs font-bold">Simpan</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="set-quality-btn" class="px-3 py-1.5 rounded-xl glass text-xs font-medium">Kualitas 3D: Penuh</button>
+              <button id="set-ref-badge-btn" class="px-3 py-1.5 rounded-xl glass text-xs font-medium">Badge Potret: Nonaktif</button>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <input id="set-avatar-input" type="file" accept="image/*" class="hidden" />
+              <button id="set-avatar-btn" class="px-3 py-1.5 rounded-xl bg-teal-500/20 border border-teal-400/35 text-teal-200 text-xs font-medium">Upload Avatar Kustom</button>
+              <button id="set-avatar-reset" class="px-3 py-1.5 rounded-xl glass text-xs font-medium">Reset Avatar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- JSS SOP Knowledge Base Editor -->
+        <div class="glass rounded-2xl p-5 space-y-3 border-emerald-400/25">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+              <span>Basis Pengetahuan Mode <code class="text-emerald-300 text-xs">/jss</code> (CV Java Super Sewing)</span>
+            </h3>
+            <div class="flex gap-2">
+              <button id="set-jss-sop-reset" class="px-3 py-1.5 rounded-xl glass text-xs">Reset JSS</button>
+              <button id="set-jss-sop-save" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold">Simpan SOP JSS</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">Otomatis aktif saat pesan mengandung <code class="text-emerald-300">/jss</code> (atau tombol <code class="text-emerald-300">/jss</code> di kanan atas menyala).</p>
+          <textarea id="set-jss-sop-editor" rows="10" class="w-full p-3.5 rounded-xl bg-slate-950/70 border border-emerald-400/25 font-mono text-xs leading-relaxed text-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"></textarea>
+        </div>
+
+        <!-- General SOP Editor -->
+        <div class="glass rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-sm font-semibold">Editor <code class="text-cyan-300 text-xs">sop.md</code> TanyAndika (Mode Umum)</h3>
+            <div class="flex gap-2">
+              <button id="set-sop-reset" class="px-3 py-1.5 rounded-xl glass text-xs">Reset</button>
+              <button id="set-sop-save" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 text-xs font-bold">Simpan SOP</button>
+            </div>
+          </div>
+          <textarea id="set-sop-editor" rows="7" class="w-full p-3.5 rounded-xl bg-slate-950/70 border border-cyan-400/20 font-mono text-xs leading-relaxed text-cyan-50 focus:outline-none focus:ring-2 focus:ring-cyan-400/40"></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button id="reset-all-btn" class="px-4 py-2 rounded-xl border border-rose-500/40 text-rose-300 hover:bg-rose-500/10 text-xs font-semibold">Reset Semua Data Lokal</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Tab Bar (Safe-area ready) -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass-strong border-t border-cyan-400/20 flex justify-around pt-1.5 pb-1.5 pb-safe">
+    <button data-tab="stage" class="mob-tab flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium"><i data-lucide="presentation" class="w-4 h-4"></i><span>Panggung</span></button>
+    <button data-tab="tasks" class="mob-tab flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium"><i data-lucide="calendar-check-2" class="w-4 h-4"></i><span>Jadwal</span></button>
+    <button data-tab="briefing" class="mob-tab flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium"><i data-lucide="cloud-sun" class="w-4 h-4"></i><span>Briefing</span></button>
+    <button data-tab="focus" class="mob-tab flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium"><i data-lucide="timer" class="w-4 h-4"></i><span>Fokus</span></button>
+    <button data-tab="settings" class="mob-tab flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>SOP</span></button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== DEFAULTS & CONSTANTS ====================
+    const DEFAULT_SOP = `# Identitas & Persona
+Kamu adalah TanyAndika, mentor dan asisten AI produktivitas & jadwal harian pribadi.
+Gaya bahasamu ramah, santai tapi cerdas, seperti guru/mentor pribadi yang mengajar di depan papan tulis dalam Bahasa Indonesia.
+
+# Aturan Penjelasan
+1. Selalu jawab dengan \`spoken_reply\` yang ringkas dan enak didengar (1–4 kalimat).
+2. Tulis poin pelajaran terstruktur di \`board_blocks\` (heading, bullet, formula, code, callout, diagram_flow).
+3. Untuk tugas baru, konversi waktu relatif ke format WIB \`YYYY-MM-DD HH:MM\`.
+4. Jangan mengarang angka dari file yang dilampirkan.`;
+
+    const DEFAULT_JSS_SOP = `# MODE KHUSUS TANYA ANDIKA: /jss (SOP & WI CV Java Super Sewing)
+
+## 1. Perilaku & Penalaran AI
+- Anda sekarang aktif dalam **Mode SOP & WI CV Java Super Sewing (JSS)**.
+- Sumber kebenaran utama (ground truth): dokumen **SOP dan WI CV Java Super Sewing** (Odoo baru: https://jss-odoo.evolabs.id, berlaku sejak 19 November 2026, menggantikan javasupersewing.odoo.com; seluruh 9 area operasional disesuaikan 20 November 2026; total **19 SOP** dan **79 Work Instruction / WI**).
+- Gunakan kecerdasan AI untuk menerjemahkan pertanyaan sehari-hari ke prosedur/kode SOP & WI yang tepat, menyusun langkah praktis runtut di layar Odoo, serta memberi peringatan pencegahan kesalahan.
+- Jika ada detail kasus yang belum disebut eksplisit di SOP/WI, tetap jawab logis berbasis arsitektur Odoo JSS sambil menandai dengan jelas mana **aturan baku SOP/WI** dan mana **saran penanganan AI**.
+- Wajib cantumkan: **Peran pelaksana** (Admin / EVA / Evolabs), **alur menu Odoo baru**, dan **peringatan penting**.
+
+## 2. Pembagian Peran & Login
+- **Admin Operasional** (javasupersewing@gmail.com): penawaran, order sewa & jual, pengiriman/pengembalian mesin, PO, penerimaan barang, nomor seri, scrap maintenance, dan stock opname.
+- **Accounting / EVA** (javasupersewing.acc@gmail.com): bill & invoice, pembayaran, rekonsiliasi bank, aset, Faktur Pajak (Coretax), laporan, dan master data.
+- **Evolabs** (SOP-MD-03): satu-satunya pengelola menu \`Settings\` & \`Apps\`.
+
+## 3. Aturan Kritis Odoo Baru
+1. Aplikasi keuangan bernama **Invoicing** (bukan Accounting). Tidak ada aplikasi **Contacts** terpisah; buka lewat \`Invoicing > Customers\` atau \`Vendors\`.
+2. Tidak ada tombol **Send** otomatis ke customer/vendor: \`Print\` → simpan PDF → kirim manual via WhatsApp → catat di *Log note*.
+3. Email pengingat masa sewa **H-3** dikirim otomatis setiap pagi (~05.45 WIB).
+4. Metode bank **pay-first**: klik \`Pay\` langsung di invoice/bill/PCR dengan jurnal \`BCA 8030982305\` (status langsung *Paid*), lalu cocokkan mutasi KlikBCA (CSV → XLSX via \`ALAT-BNK-01\`) saat rekonsiliasi mingguan.
+5. **Urutan wajib pembatalan dokumen** (jika sudah punya transfer *Done* atau invoice/bill *Posted*):
+   (1) \`Undo\` transfer (Return dulu, lalu Surat Jalan/Receipt)
+   (2) \`Reset to Draft\` atau buat \`Credit Note\`
+   (3) Baru klik \`Cancel\`.
+6. **Maintenance & Scrap**: mesin rusak dipindah ke \`WH/Perbaikan\`, scrap sparepart masuk akun \`65110080\`, biaya perbaikan non-stok via Purchase Receipt (\`PCR\`).
+7. **Penjualan & Pembelian Khusus**: PO mesin datang dengan harga \`0\` (diisi dari bill vendor); penjualan mesin baru/bekas sewa DP tanpa invoice DP (pelepasan aset otomatis \`Remove\`); penjualan non-stok via Sales Receipt (\`SLR\`).
+
+## 4. Peta 9 Area SOP & WI (19 SOP, 79 WI)
+- **Penyewaan** (1 SOP, 14 WI): penawaran + SKK, pickup, invoice, perpanjangan, koreksi/batal perpanjangan, tukar unit, pengembalian, denda, deposit, komisi sewa.
+- **Penjualan Mesin** (2 SOP, 14 WI): mesin baru/bekas sewa, DP tanpa invoice DP, backorder, retur, e-Faktur Coretax, pelepasan aset otomatis (\`Remove\`), \`SLR\`.
+- **Pembelian** (2 SOP, 14 WI): PO mesin & sparepart, penerimaan + nomor seri, DP ke vendor, retur/tukar barang, \`PCR\`.
+- **Penagihan & Bank** (3 SOP, 7 WI): import mutasi KlikBCA (\`ALAT-BNK-01\`), rekonsiliasi pay-first BCA \`8030982305\`, kas & kas kecil, Transfer Antar Kas/Bank.
+- **Aset** (3 SOP, 5 WI): *Asset Profile* (kelompok pajak), penyusutan bulanan, pelepasan/penghapusan aset.
+- **Laporan Owner** (3 SOP, 9 WI): paket mingguan & bulanan, Laba Rugi & Posisi Keuangan (MIS Reports), arus kas, Riwayat Mesin, Omzet.
+- **Master Data** (3 SOP, 8 WI): produk, customer & vendor (data pajak Coretax, termin, komisi, batas kredit), konfigurasi terkunci (\`SOP-MD-03\`).
+- **Maintenance** (1 SOP, 4 WI): \`WH/Perbaikan\`, scrap sparepart (\`65110080\`), biaya perbaikan via \`PCR\`.
+- **Stock Opname** (1 SOP, 4 WI): hitung fisik per \`Tanggal Hitung\`, opname mesin di customer per kuartal, \`Apply per Tanggal Hitung\`, fitur \`Undo\`.`;
+
+    const WMO_CODES = {
+      0: 'Cerah', 1: 'Cerah berawan', 2: 'Berawan sebagian', 3: 'Mendung',
+      45: 'Berkabut', 51: 'Gerimis ringan', 53: 'Gerimis sedang', 61: 'Hujan ringan',
+      63: 'Hujan sedang', 65: 'Hujan lebat', 80: 'Hujan lokal', 95: 'Badai petir'
+    };
+
+    const DEMO_LESSONS = {
+      jss_batal: {
+        spoken_reply: 'Mode JSS aktif! Untuk membatalkan PO atau order yang sudah kadung punya transfer Done dan bill Posted, jangan langsung klik Cancel. Lakukan berurutan: Undo transfer dulu, Reset to Draft atau Credit Note, baru Cancel.',
+        board_title: 'JSS: Urutan Batal PO / Order & Bill',
+        mood: 'warning',
+        board_blocks: [
+          { type: 'heading', text: 'Urutan Wajib Pembatalan (jss-odoo.evolabs.id)' },
+          { type: 'diagram_flow', steps: ['1. Undo Return', '2. Undo SJ / Receipt', '3. Draft / Credit Note', '4. Klik Cancel'] },
+          { type: 'bullet', text: 'Admin Operasional: Undo transfer lebih dulu (Return dulu, lalu Surat Jalan/Receipt).' },
+          { type: 'bullet', text: 'Accounting / EVA: Reset to Draft atau buat Credit Note untuk invoice/bill yang sudah Posted.' },
+          { type: 'bullet', text: 'Admin / EVA: setelah semua transfer & invoice/bill beres, baru klik Cancel di order/PO.' },
+          { type: 'callout', text: 'Peringatan SOP: Langsung klik Cancel saat transfer masih Done atau bill Posted bisa membuat stok dan laporan keuangan selisih.' }
+        ]
+      },
+      timeblock: {
+        spoken_reply: 'Oke, aku tulis di papan ya! Cara paling gampang membagi 24 jam adalah pola 8–8–8 ditambah blok fokus utama supaya energimu tetap stabil sampai malam.',
+        board_title: 'Aturan Bagi Waktu 24 Jam (Metode 8-8-8)',
+        mood: 'explaining',
+        board_blocks: [
+          { type: 'heading', text: '1. Tiga Pilar Utama Harian' },
+          { type: 'bullet', text: '8 Jam Kerja / Belajar — gunakan teknik Deep Work di pagi hari.' },
+          { type: 'bullet', text: '8 Jam Istirahat & Tidur — fondasi konsentrasi dan daya ingat.' },
+          { type: 'bullet', text: '8 Jam Hidup Pribadi — ibadah, olahraga, keluarga, dan hobi.' },
+          { type: 'formula', text: '24 Jam = 8 Fokus + 8 Pulih + 8 Pribadi' },
+          { type: 'diagram_flow', steps: ['Pagi: Tugas Berat', 'Siang: Kolaborasi', 'Sore: Review', 'Malam: Istirahat'] },
+          { type: 'callout', text: 'Tips Andika: Sisihkan 1–3 jam pertama tanpa membuka media sosial untuk menyelesaikan prioritas #1.' }
+        ]
+      },
+      digital: {
+        spoken_reply: 'Sip! Ini alur ringkas membuat produk digital dari nol sampai siap dijual. Perhatikan diagram langkahnya di papan tulis ya!',
+        board_title: 'Alur Membuat Produk Digital Siap Jual',
+        mood: 'happy',
+        board_blocks: [
+          { type: 'heading', text: 'Roadmap Produk Digital Pemula' },
+          { type: 'diagram_flow', steps: ['Riset Masalah', 'Buat MVP', 'Uji Coba', 'Rilis & Promosi'] },
+          { type: 'bullet', text: 'Pilih 1 masalah spesifik yang sering dialami audiensmu.' },
+          { type: 'bullet', text: 'Buat versi awal (template, e-book, atau mini-course) dalam 7 hari.' },
+          { type: 'formula', text: 'Nilai Produk = Masalah Nyata × Solusi Praktis' },
+          { type: 'callout', text: 'Mulai dari versi sederhana dulu — masukan pembeli pertama jauh lebih berharga daripada menunggu sempurna.' }
+        ]
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // ==================== STATE ====================
+    const state = {
+      activeTab: 'stage',
+      camPreset: 'studio',
+      mobileView: 'both',
+      andikaState: 'idle', // idle | listening | thinking | writing | speaking | celebrating
+      jssMode: false,
+      tasks: [],
+      messages: [],
+      taskFilter: 'active',
+      nextTaskId: 1,
+      weather: null,
+      pendingAttachment: null,
+      isSending: false,
+      remindedIds: new Set(),
+      stats: { xp: 0, streak: 1, lastDate: '' },
+      settings: {
+        sop: DEFAULT_SOP,
+        jssSop: DEFAULT_JSS_SOP,
+        city: 'Semarang',
+        ttsEnabled: true,
+        chalkSfx: true,
+        ttsVoice: '',
+        ttsRate: 1.0,
+        ttsPitch: 1.0,
+        quality3d: 'high', // high | low
+        showRefBadge: false,
+        customAvatar: '',
+        geminiModel: 'gemini-3-flash-preview'
+      }
+    };
+
+    // Gemini API Key kept strictly in localStorage (never written to Firestore or backup JSON)
+    function getGeminiApiKey() {
+      try { return (localStorage.getItem('tanyandika4d_gemini_key') || '').trim(); } catch (e) { return ''; }
+    }
+    function setGeminiApiKey(key) {
+      try {
+        if (key) localStorage.setItem('tanyandika4d_gemini_key', key.trim());
+        else localStorage.removeItem('tanyandika4d_gemini_key');
+      } catch (e) {}
+    }
+
+    // Firebase variables
+    let db = null, auth = null, userId = null, useCloud = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tanyandika-4d';
+
+    // ==================== HELPER UTILITIES ====================
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getWIB() {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      });
+      const p = Object.fromEntries(fmt.formatToParts(now).map(x => [x.type, x.value]));
+      const h = p.hour === '24' ? '00' : p.hour;
+      return {
+        dateStr: `${p.year}-${p.month}-${p.day}`,
+        timeStr: `${h}:${p.minute}`,
+        secStr: `${h}:${p.minute}:${p.second} WIB`,
+        fullStr: `${p.year}-${p.month}-${p.day} ${h}:${p.minute}`,
+        longStr: new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }).format(now) + ' WIB'
+      };
+    }
+
+    function toast(msg, type = 'info') {
+      const map = {
+        success: 'border-emerald-400/45 bg-slate-900/95 text-emerald-200',
+        error: 'border-rose-400/45 bg-rose-950/95 text-rose-100',
+        warning: 'border-amber-400/45 bg-amber-950/95 text-amber-100',
+        info: 'border-cyan-400/40 bg-slate-900/95 text-cyan-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-start gap-2 p-3 rounded-2xl border shadow-xl text-xs backdrop-blur-md transition-all duration-300 ${map[type] || map.info}`;
+      el.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>${esc(msg)}</span>`;
+      $('toast-container').appendChild(el);
+      lucide.createIcons({ nodes: [el] });
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3800);
+    }
+
+    function confirmDialog(title, msg) {
+      return new Promise(resolve => {
+        $('confirm-title').textContent = title;
+        $('confirm-msg').textContent = msg;
+        $('confirm-modal').classList.remove('hidden');
+        $('confirm-modal').classList.add('flex');
+        const done = (v) => {
+          $('confirm-modal').classList.add('hidden');
+          $('confirm-modal').classList.remove('flex');
+          $('confirm-ok').onclick = null;
+          $('confirm-cancel').onclick = null;
+          resolve(v);
+        };
+        $('confirm-ok').onclick = () => done(true);
+        $('confirm-cancel').onclick = () => done(false);
+      });
+    }
+
+    function copyText(text, msg = 'Disalin!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast(msg, 'success'); } catch (e) { toast('Gagal menyalin.', 'error'); }
+      ta.remove();
+    }
+
+    function playChime(freq = 640, dur = 0.12) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.05, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const c = $('confetti-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const colors = ['#38e4ff', '#14b8a6', '#fbbf24', '#34d399', '#e0f2fe'];
+      const pts = Array.from({ length: 48 }, () => ({
+        x: c.width * (0.25 + Math.random() * 0.5), y: c.height * 0.35,
+        vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 9 - 2,
+        s: 4 + Math.random() * 5, col: colors[Math.floor(Math.random() * colors.length)], life: 70
+      }));
+      const tick = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        let alive = false;
+        pts.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true; p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.life--;
+          ctx.globalAlpha = p.life / 70; ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.s, p.s);
+        });
+        ctx.globalAlpha = 1;
+        if (alive) requestAnimationFrame(tick); else ctx.clearRect(0, 0, c.width, c.height);
+      };
+      tick();
+    }
+
+    function addXP(amt, reason) {
+      state.stats.xp += amt;
+      const today = getWIB().dateStr;
+      if (state.stats.lastDate !== today) {
+        state.stats.streak = state.stats.lastDate ? state.stats.streak + 1 : 1;
+        state.stats.lastDate = today;
+      }
+      renderXP();
+      persistLocal();
+      saveCloudStats();
+      launchConfetti();
+      playChime(780, 0.14);
+      if (reason) toast(`+${amt} XP • ${reason}`, 'success');
+    }
+
+    function renderXP() {
+      const lv = Math.floor(state.stats.xp / 100) + 1;
+      $('top-level').textContent = `Lv.${lv}`;
+      $('top-streak').textContent = `${state.stats.streak} hr`;
+      $('tasks-xp-label').textContent = `Level ${lv} • ${state.stats.xp} XP`;
+      $('tasks-streak-label').textContent = `${state.stats.streak} hari streak`;
+    }
+
+    // ==================== /jss MODE VISUALS ====================
+    function updateJssUI() {
+      const on = state.jssMode;
+      const topBtn = $('top-jss-toggle');
+      const topDot = $('top-jss-dot');
+      const boardFrame = $('chalkboard-frame');
+      const boardBadge = $('board-jss-badge');
+      const boardTitle = $('board-title');
+      const stageInput = $('stage-input');
+      const hint = $('stage-hint-text');
+      const podiumOuter = $('podium-outer');
+      const holoRect = $('holo-card-rect');
+
+      if (on) {
+        topBtn.className = 'px-2.5 py-1 rounded-full border text-[10px] sm:text-[11px] font-bold flex items-center gap-1 transition bg-emerald-500/20 border-emerald-400/60 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.28)]';
+        topDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+        boardFrame.classList.add('jss-active');
+        boardBadge.classList.remove('hidden');
+        boardTitle.className = 'font-chalk text-lg md:text-xl text-emerald-300 chalk-glow-emerald truncate';
+        stageInput.placeholder = '[Mode /jss Aktif] Tanya SOP & WI CV Java Super Sewing... (/selesai untuk keluar)';
+        if (hint) hint.innerHTML = '<span class="text-emerald-300 font-semibold">Mode /jss Aktif</span> — CV Java Super Sewing (Odoo: jss-odoo.evolabs.id) • Ketik <code class="text-amber-300 font-mono">/selesai</code> untuk kembali ke Mode Umum';
+        podiumOuter?.setAttribute('stroke', '#10b981');
+        holoRect?.setAttribute('stroke', '#10b981');
+      } else {
+        topBtn.className = 'px-2.5 py-1 rounded-full border text-[10px] sm:text-[11px] font-bold flex items-center gap-1 transition bg-slate-950/60 border-cyan-400/25 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-300';
+        topDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+        boardFrame.classList.remove('jss-active');
+        boardBadge.classList.add('hidden');
+        boardTitle.className = 'font-chalk text-lg md:text-xl text-cyan-300 chalk-glow-cyan truncate';
+        stageInput.placeholder = 'Tanya Andika... (ketik /jss untuk mode SOP & WI CV Java Super Sewing)';
+        if (hint) hint.innerHTML = 'Gerakkan kursor untuk paralaks 3D • Ketik <code class="text-emerald-300 font-mono">/jss</code> untuk SOP &amp; WI CV Java Super Sewing';
+        podiumOuter?.setAttribute('stroke', '#38e4ff');
+        holoRect?.setAttribute('stroke', '#38e4ff');
+      }
+    }
+
+    // ==================== PERSISTENCE (FIREBASE + LOCALSTORAGE FALLBACK) ====================
+    function persistLocal() {
+      try {
+        localStorage.setItem('tanyandika4d_data', JSON.stringify({
+          tasks: state.tasks,
+          messages: state.messages.slice(-40),
+          settings: state.settings,
+          stats: state.stats,
+          nextTaskId: state.nextTaskId
+        }));
+      } catch (e) {}
+    }
+
+    function hydrateLocal() {
+      try {
+        const raw = localStorage.getItem('tanyandika4d_data');
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.tasks)) state.tasks = d.tasks;
+        if (Array.isArray(d.messages)) state.messages = d.messages;
+        if (d.settings) state.settings = { ...state.settings, ...d.settings };
+        if (!state.settings.jssSop) state.settings.jssSop = DEFAULT_JSS_SOP;
+        if (!state.settings.geminiModel) state.settings.geminiModel = 'gemini-3-flash-preview';
+        if (d.stats) state.stats = { ...state.stats, ...d.stats };
+        if (d.nextTaskId) state.nextTaskId = d.nextTaskId;
+      } catch (e) {}
+    }
+
+    async function initCloud() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const app = initializeApp(JSON.parse(__firebase_config));
+          auth = getAuth(app);
+          db = getFirestore(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          userId = auth.currentUser?.uid || crypto.randomUUID();
+          useCloud = true;
+          $('storage-dot').className = 'w-2 h-2 rounded-full bg-teal-400';
+          $('storage-dot').title = 'Cloud Firestore Aktif';
+
+          const sSnap = await getDoc(doc(db, 'artifacts', appId, 'users', userId, 'tanyandika_settings', 'config'));
+          if (sSnap.exists()) { state.settings = { ...state.settings, ...sSnap.data() }; syncSettingsUI(); }
+
+          onSnapshot(collection(db, 'artifacts', appId, 'users', userId, 'tanyandika_tasks'), (snap) => {
+            const list = []; let maxId = 0;
+            snap.forEach(x => { const v = x.data(); if (Number(v.id) > maxId) maxId = Number(v.id); list.push(v); });
+            if (list.length) { state.tasks = list.sort((a, b) => a.id - b.id); state.nextTaskId = maxId + 1; renderTasks(); renderBriefing(); }
+          }, () => {});
+          return;
+        }
+      } catch (e) {}
+      $('storage-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+      $('storage-dot').title = 'Tersimpan di browser (localStorage)';
+    }
+
+    async function saveCloudSettings() {
+      persistLocal();
+      if (useCloud && userId) {
+        try { await setDoc(doc(db, 'artifacts', appId, 'users', userId, 'tanyandika_settings', 'config'), state.settings, { merge: true }); } catch (e) {}
+      }
+    }
+    async function saveCloudStats() {
+      if (useCloud && userId) {
+        try { await setDoc(doc(db, 'artifacts', appId, 'users', userId, 'tanyandika_stats', 'profile'), state.stats, { merge: true }); } catch (e) {}
+      }
+    }
+    async function saveCloudTask(task) {
+      persistLocal();
+      if (useCloud && userId) {
+        try { await setDoc(doc(db, 'artifacts', appId, 'users', userId, 'tanyandika_tasks', String(task.id)), task); } catch (e) {}
+      }
+    }
+    async function delCloudTask(id) {
+      persistLocal();
+      if (useCloud && userId) {
+        try { await deleteDoc(doc(db, 'artifacts', appId, 'users', userId, 'tanyandika_tasks', String(id))); } catch (e) {}
+      }
+    }
+    async function saveCloudMessages() {
+      persistLocal();
+      if (useCloud && userId) {
+        try { await setDoc(doc(db, 'artifacts', appId, 'users', userId, 'tanyandika_messages', 'history'), { items: state.messages.slice(-40) }); } catch (e) {}
+      }
+    }
+
+    // ==================== THREE.JS 3D STUDIO BACKGROUND ====================
+    let threeScene, threeCamera, threeRenderer, orbitalRings = [], particleMat, gridHelper;
+    let targetMouse = { x: 0, y: 0 }, curMouse = { x: 0, y: 0 };
+
+    function initThreeBackground() {
+      if (!window.THREE) return;
+      const canvas = $('three-bg');
+      threeRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, state.settings.quality3d === 'high' ? 2 : 1));
+      threeRenderer.setSize(window.innerWidth, window.innerHeight);
+
+      threeScene = new THREE.Scene();
+      threeCamera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
+      threeCamera.position.set(0, 1.4, 9.5);
+
+      gridHelper = new THREE.GridHelper(46, 36, 0x38e4ff, 0x0f3b4f);
+      gridHelper.position.y = -3.4;
+      gridHelper.material.opacity = 0.28;
+      gridHelper.material.transparent = true;
+      threeScene.add(gridHelper);
+
+      const ringSpecs = [
+        { r: 2.9, t: 0.028, col: 0x38e4ff, op: 0.48, pos: [-2.8, 0.4, -3.5], rot: [0.3, 0.2, 0] },
+        { r: 3.45, t: 0.018, col: 0x14b8a6, op: 0.35, pos: [-2.8, 0.4, -4.1], rot: [-0.4, 0.5, 0] },
+        { r: 4.1, t: 0.012, col: 0xfbbf24, op: 0.18, pos: [-2.8, 0.4, -4.6], rot: [0.8, -0.3, 0] },
+      ];
+      ringSpecs.forEach(s => {
+        const geo = new THREE.TorusGeometry(s.r, s.t, 12, 90);
+        const mat = new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: s.op });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(...s.pos);
+        mesh.rotation.set(...s.rot);
+        threeScene.add(mesh);
+        orbitalRings.push(mesh);
+      });
+
+      const count = state.settings.quality3d === 'high' ? 1400 : 420;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 32;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 20 - 2;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      particleMat = new THREE.PointsMaterial({ color: 0x7ceeff, size: 0.055, transparent: true, opacity: 0.55 });
+      const points = new THREE.Points(pGeo, particleMat);
+      threeScene.add(points);
+
+      window.addEventListener('resize', () => {
+        threeCamera.aspect = window.innerWidth / window.innerHeight;
+        threeCamera.updateProjectionMatrix();
+        threeRenderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    // ==================== 2-SEGMENT INVERSE KINEMATICS & CHARACTER ANIMATION ====================
+    const ikTarget = { x: 318, y: 266 };
+    const ikCurrent = { x: 318, y: 266 };
+    let blinkTimer = 0, isBlinking = false, eyeLook = { x: 0, y: 0 }, talkTimer = 0;
+
+    function solveTwoBoneIK(sx, sy, tx, ty, L1, L2, bendUp = false) {
+      const dx = tx - sx, dy = ty - sy;
+      let dist = Math.hypot(dx, dy);
+      const maxReach = L1 + L2 - 2;
+      dist = Math.max(20, Math.min(maxReach, dist));
+      const baseAngle = Math.atan2(dy, dx);
+      const cosAngle = (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist);
+      const angle = Math.acos(Math.max(-1, Math.min(1, cosAngle)));
+      const dir = bendUp ? -1 : 1;
+      const ex = sx + Math.cos(baseAngle + dir * angle) * L1;
+      const ey = sy + Math.sin(baseAngle + dir * angle) * L1;
+      const hx = sx + (dx / (Math.hypot(dx, dy) || 1)) * dist;
+      const hy = sy + (dy / (Math.hypot(dx, dy) || 1)) * dist;
+      return { ex, ey, hx, hy };
+    }
+
+    function setAndikaState(newState) {
+      state.andikaState = newState;
+      const pill = $('state-pill');
+      const labels = {
+        idle: { txt: state.jssMode ? 'Siap (JSS)' : 'Siap', col: state.jssMode ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/45' : 'bg-teal-500/20 text-teal-300 border-teal-400/35' },
+        listening: { txt: 'Mendengarkan...', col: 'bg-cyan-500/25 text-cyan-200 border-cyan-400/50' },
+        thinking: { txt: 'Berpikir...', col: 'bg-amber-500/20 text-amber-200 border-amber-400/45' },
+        writing: { txt: 'Menulis di Papan', col: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40' },
+        speaking: { txt: 'Menjelaskan', col: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' },
+        celebrating: { txt: 'Mantap!', col: 'bg-amber-500/25 text-amber-200 border-amber-400/50' }
+      };
+      const cfg = labels[newState] || labels.idle;
+      if (pill) {
+        pill.className = `hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${cfg.col}`;
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>${cfg.txt}`;
+      }
+      $('thinking-nodes')?.classList.toggle('hidden', newState !== 'thinking');
+      $('left-holo-card')?.style.setProperty('opacity', newState === 'writing' ? '0.45' : '1');
+
+      if (newState === 'thinking') {
+        ikTarget.x = 188; ikTarget.y = 196;
+        eyeLook.x = 3; eyeLook.y = -3.5;
+      } else if (newState === 'idle' || newState === 'listening') {
+        ikTarget.x = 304; ikTarget.y = 278;
+        eyeLook.x = curMouse.x * 3; eyeLook.y = curMouse.y * 2;
+      } else if (newState === 'celebrating') {
+        ikTarget.x = 315; ikTarget.y = 165;
+        setTimeout(() => { if (state.andikaState === 'celebrating') setAndikaState('idle'); }, 2200);
+      }
+    }
+
+    function updateViseme(mode) {
+      ['viseme-idle', 'viseme-small', 'viseme-wide', 'viseme-o'].forEach(id => $(id)?.classList.add('hidden'));
+      $(mode)?.classList.remove('hidden');
+    }
+
+    // ==================== MAIN 60FPS ANIMATION LOOP ====================
+    let lastT = 0;
+    function animate(t) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
+      lastT = t;
+      const sec = t / 1000;
+
+      curMouse.x += (targetMouse.x - curMouse.x) * 0.06;
+      curMouse.y += (targetMouse.y - curMouse.y) * 0.06;
+
+      if (threeRenderer && threeScene && threeCamera) {
+        const energy = (state.andikaState === 'speaking' || state.andikaState === 'writing') ? 1.85 : 1.0;
+        if (state.camPreset === 'orbital') {
+          threeCamera.position.x = Math.sin(sec * 0.35) * 2.4;
+          threeCamera.position.y = 1.4 + Math.cos(sec * 0.25) * 0.6;
+        } else {
+          threeCamera.position.x = curMouse.x * 1.1;
+          threeCamera.position.y = 1.4 - curMouse.y * 0.5;
+        }
+        threeCamera.lookAt(0, 0, -2);
+
+        if (gridHelper) gridHelper.position.z = (sec * 1.4) % 1.28;
+        orbitalRings.forEach((r, idx) => {
+          r.rotation.z += dt * (0.25 + idx * 0.12) * energy;
+          r.rotation.x += dt * 0.08 * (idx % 2 === 0 ? 1 : -1);
+          if (idx === 0) r.material.color.setHex(state.jssMode ? 0x10b981 : 0x38e4ff);
+        });
+        if (particleMat) {
+          particleMat.color.setHex(state.jssMode ? 0x6ee7b7 : 0x7ceeff);
+          particleMat.opacity = 0.48 + Math.sin(sec * 3.5) * 0.08 * energy;
+        }
+        threeRenderer.render(threeScene, threeCamera);
+      }
+
+      if (window.innerWidth >= 1024 && state.activeTab === 'stage' && state.camPreset === 'studio') {
+        const rx = -curMouse.y * 3.2;
+        const ry = curMouse.x * 4.2;
+        $('stage-world').style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      } else if (window.innerWidth >= 1024 && state.camPreset === 'orbital') {
+        $('stage-world').style.transform = `rotateY(${Math.sin(sec * 0.5) * 6}deg) rotateX(${Math.cos(sec * 0.4) * 2}deg)`;
+      }
+
+      const breath = Math.sin(sec * 2.2) * 3;
+      const bodyTilt = state.andikaState === 'writing' ? 4 : state.andikaState === 'listening' ? -1.5 : 0;
+      const rigBody = $('rig-body');
+      if (rigBody) rigBody.setAttribute('transform', `translate(0,${breath.toFixed(1)}) rotate(${bodyTilt}, 170, 380)`);
+
+      const hairSway = Math.sin(sec * 2.6 + curMouse.x) * 1.6;
+      const hf = $('rig-hair-front');
+      if (hf) hf.setAttribute('transform', `translate(${hairSway.toFixed(1)}, 0)`);
+
+      const circ = $('rig-circuit');
+      if (circ) {
+        const pulse = (state.andikaState === 'listening' || state.andikaState === 'thinking') ? 0.55 + Math.sin(sec * 8) * 0.4 : 0.65;
+        circ.setAttribute('opacity', pulse.toFixed(2));
+        circ.setAttribute('stroke', state.jssMode ? '#10b981' : '#38e4ff');
+      }
+
+      const headNod = state.andikaState === 'speaking' ? Math.sin(sec * 6.5) * 2.5 : Math.sin(sec * 1.3) * 1.2;
+      const headTurn = state.andikaState === 'writing' ? 8 : curMouse.x * 4;
+      $('rig-head')?.setAttribute('transform', `translate(${(170 + headTurn * 0.5).toFixed(1)},${(152 + headNod * 0.4).toFixed(1)}) rotate(${(headTurn * 0.45).toFixed(1)})`);
+
+      blinkTimer += dt;
+      if (!isBlinking && blinkTimer > 3.2 + Math.random() * 2.5) { isBlinking = true; blinkTimer = 0; }
+      if (isBlinking) {
+        const lidH = blinkTimer < 0.08 ? (blinkTimer / 0.08) * 24 : blinkTimer < 0.16 ? ((0.16 - blinkTimer) / 0.08) * 24 : 0;
+        $('lid-l')?.setAttribute('height', lidH.toFixed(1));
+        $('lid-r')?.setAttribute('height', lidH.toFixed(1));
+        if (blinkTimer >= 0.16) { isBlinking = false; blinkTimer = 0; }
+      }
+
+      const px = state.andikaState === 'writing' ? 3.5 : state.andikaState === 'thinking' ? 2.5 : Math.max(-3.5, Math.min(3.5, curMouse.x * 4));
+      const py = state.andikaState === 'writing' ? -0.5 : state.andikaState === 'thinking' ? -3.5 : Math.max(-2.5, Math.min(2.5, curMouse.y * 3));
+      $('pupil-l')?.setAttribute('transform', `translate(${px.toFixed(1)},${py.toFixed(1)})`);
+      $('pupil-r')?.setAttribute('transform', `translate(${px.toFixed(1)},${py.toFixed(1)})`);
+
+      if (state.andikaState === 'speaking' || (window.speechSynthesis && window.speechSynthesis.speaking)) {
+        talkTimer += dt;
+        const step = Math.floor(talkTimer * 9) % 4;
+        updateViseme(['viseme-small', 'viseme-wide', 'viseme-o', 'viseme-idle'][step]);
+      } else {
+        updateViseme('viseme-idle');
+      }
+
+      ikCurrent.x += (ikTarget.x - ikCurrent.x) * 0.18;
+      ikCurrent.y += (ikTarget.y - ikCurrent.y) * 0.18;
+      const sx = 234, sy = 264;
+      const bendUp = state.andikaState === 'thinking';
+      const sol = solveTwoBoneIK(sx, sy, ikCurrent.x, ikCurrent.y, 68, 66, bendUp);
+      $('ik-upper')?.setAttribute('d', `M${sx},${sy} L${sol.ex.toFixed(1)},${sol.ey.toFixed(1)}`);
+      $('ik-upper-trim')?.setAttribute('d', `M${sx},${sy} L${sol.ex.toFixed(1)},${sol.ey.toFixed(1)}`);
+      $('ik-lower')?.setAttribute('d', `M${sol.ex.toFixed(1)},${sol.ey.toFixed(1)} L${sol.hx.toFixed(1)},${sol.hy.toFixed(1)}`);
+      $('ik-hand')?.setAttribute('transform', `translate(${sol.hx.toFixed(1)},${sol.hy.toFixed(1)})`);
+      $('ik-stylus')?.setAttribute('opacity', state.andikaState === 'thinking' ? '0.2' : '1');
+
+      updateChalkSparks(dt);
+    }
+
+    // ==================== CHALK SPARK PARTICLES ====================
+    const sparks = [];
+    function emitChalkSpark(x, y) {
+      for (let i = 0; i < 3; i++) {
+        sparks.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 40,
+          vy: -Math.random() * 25 - 5,
+          life: 0.45 + Math.random() * 0.25,
+          col: state.jssMode ? (Math.random() > 0.35 ? '#10b981' : '#fbbf24') : (Math.random() > 0.4 ? '#38e4ff' : '#fbbf24')
+        });
+      }
+    }
+    function updateChalkSparks(dt) {
+      const c = $('chalk-spark-canvas');
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      if (c.width !== Math.round(rect.width) || c.height !== Math.round(rect.height)) {
+        c.width = Math.max(1, Math.round(rect.width));
+        c.height = Math.max(1, Math.round(rect.height));
+      }
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 45 * dt; p.life -= dt;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    let chalkAudioCtx = null, lastChalkSound = 0;
+    function playChalkScratch() {
+      if (!state.settings.chalkSfx) return;
+      const now = performance.now();
+      if (now - lastChalkSound < 85) return;
+      lastChalkSound = now;
+      try {
+        if (!chalkAudioCtx) chalkAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const len = Math.floor(chalkAudioCtx.sampleRate * 0.045);
+        const buf = chalkAudioCtx.createBuffer(1, len, chalkAudioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.015;
+        const src = chalkAudioCtx.createBufferSource(); src.buffer = buf;
+        const f = chalkAudioCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600;
+        src.connect(f); f.connect(chalkAudioCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    // ==================== LIVE HANDWRITING ENGINE ====================
+    let boardRunId = 0, boardPaused = false, boardSpeed = 1, lastLessonData = null;
+
+    function mapCursorToAndikaIK(cursorEl) {
+      const inner = $('board-stage-inner');
+      if (!inner || !cursorEl) return;
+      const innerRect = inner.getBoundingClientRect();
+      const cRect = cursorEl.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (cRect.left - innerRect.left) / (innerRect.width || 1)));
+      const ny = Math.max(0, Math.min(1, (cRect.top - innerRect.top) / (innerRect.height || 1)));
+      ikTarget.x = 305 + nx * 62;
+      ikTarget.y = 148 + ny * 175;
+    }
+
+    async function waitWhilePaused(runId) {
+      while (boardPaused && runId === boardRunId) {
+        await new Promise(r => setTimeout(r, 120));
+      }
+    }
+
+    async function typeIntoElement(el, text, runId) {
+      const cursor = $('chalk-cursor');
+      const inner = $('board-stage-inner');
+      el.textContent = '';
+      for (let i = 0; i < text.length; i++) {
+        if (runId !== boardRunId) return;
+        await waitWhilePaused(runId);
+        el.textContent += text[i];
+        if (i % 2 === 0) {
+          playChalkScratch();
+          try {
+            const range = document.createRange();
+            const node = el.firstChild;
+            if (node) {
+              range.setStart(node, el.textContent.length);
+              range.setEnd(node, el.textContent.length);
+              const r = range.getBoundingClientRect();
+              const ir = inner.getBoundingClientRect();
+              const x = r.left - ir.left + inner.scrollLeft;
+              const y = r.top - ir.top + inner.scrollTop + r.height * 0.5;
+              cursor.style.left = `${x}px`;
+              cursor.style.top = `${y}px`;
+              cursor.classList.remove('hidden');
+              emitChalkSpark(r.left - ir.left, r.top - ir.top + r.height * 0.5);
+              mapCursorToAndikaIK(cursor);
+            }
+          } catch (e) {}
+        }
+        const delay = Math.max(6, 20 / boardSpeed);
+        await new Promise(r => setTimeout(r, delay));
+      }
+      inner.scrollTop = inner.scrollHeight;
+    }
+
+    async function playLessonOnBoard(lesson, speakIt = true) {
+      lastLessonData = lesson;
+      const runId = ++boardRunId;
+      boardPaused = false;
+      $('board-play-btn').innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i>';
+      lucide.createIcons({ nodes: [$('board-play-btn')] });
+
+      $('board-empty').classList.add('hidden');
+      const blocksEl = $('board-blocks');
+      blocksEl.innerHTML = '';
+      $('board-title').textContent = lesson.board_title || 'Catatan TanyAndika';
+
+      if (lesson.spoken_reply) {
+        $('andika-speech-text').textContent = lesson.spoken_reply;
+        $('andika-speech-bubble').classList.remove('hidden');
+        if (speakIt && state.settings.ttsEnabled) speakText(lesson.spoken_reply);
+      }
+
+      setAndikaState('writing');
+      const blocks = Array.isArray(lesson.board_blocks) ? lesson.board_blocks : [];
+      for (const b of blocks) {
+        if (runId !== boardRunId) return;
+        await waitWhilePaused(runId);
+
+        if (b.type === 'heading') {
+          const el = document.createElement('h3');
+          el.className = state.jssMode
+            ? 'font-chalk text-xl md:text-2xl text-emerald-300 chalk-glow-emerald border-b border-emerald-400/25 pb-1 mt-2'
+            : 'font-chalk text-xl md:text-2xl text-cyan-300 chalk-glow-cyan border-b border-cyan-400/20 pb-1 mt-2';
+          blocksEl.appendChild(el);
+          await typeIntoElement(el, b.text || '', runId);
+        } else if (b.type === 'bullet') {
+          const row = document.createElement('div');
+          row.className = 'flex items-start gap-2.5 text-sm md:text-base font-chalk text-emerald-50/95 leading-snug';
+          row.innerHTML = `<span class="${state.jssMode ? 'text-emerald-400' : 'text-teal-400'} mt-1 shrink-0">•</span><span class="flex-1"></span>`;
+          blocksEl.appendChild(row);
+          await typeIntoElement(row.lastElementChild, b.text || '', runId);
+        } else if (b.type === 'formula') {
+          const box = document.createElement('div');
+          box.className = 'my-2 px-4 py-3 rounded-xl bg-amber-400/10 border border-amber-400/45 font-mono text-xs md:text-sm text-amber-200 chalk-glow-amber font-semibold text-center';
+          blocksEl.appendChild(box);
+          await typeIntoElement(box, b.text || '', runId);
+        } else if (b.type === 'code') {
+          const pre = document.createElement('pre');
+          pre.className = 'my-2 p-3 rounded-xl bg-slate-950/85 border border-cyan-400/25 font-mono text-xs text-cyan-100 overflow-x-auto';
+          const code = document.createElement('code');
+          pre.appendChild(code); blocksEl.appendChild(pre);
+          await typeIntoElement(code, b.text || '', runId);
+        } else if (b.type === 'callout') {
+          const box = document.createElement('div');
+          box.className = state.jssMode
+            ? 'my-2 p-3 rounded-xl bg-emerald-500/12 border-l-4 border-emerald-400 text-xs md:text-sm text-emerald-50 leading-relaxed'
+            : 'my-2 p-3 rounded-xl bg-teal-500/12 border-l-4 border-teal-400 text-xs md:text-sm text-teal-100 leading-relaxed';
+          blocksEl.appendChild(box);
+          await typeIntoElement(box, b.text || '', runId);
+        } else if (b.type === 'diagram_flow' && Array.isArray(b.steps)) {
+          const wrap = document.createElement('div');
+          wrap.className = 'my-3 p-3 rounded-2xl bg-slate-950/45 border border-cyan-400/20 flex flex-wrap items-center justify-center gap-2';
+          blocksEl.appendChild(wrap);
+          for (let i = 0; i < b.steps.length; i++) {
+            if (runId !== boardRunId) return;
+            await waitWhilePaused(runId);
+            const node = document.createElement('div');
+            node.className = state.jssMode
+              ? 'px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-xs font-semibold text-emerald-100 shadow'
+              : 'px-3 py-1.5 rounded-xl bg-cyan-400/15 border border-cyan-400/45 text-xs font-semibold text-cyan-100 shadow';
+            node.textContent = b.steps[i];
+            wrap.appendChild(node);
+            if (i < b.steps.length - 1) {
+              const arr = document.createElement('span');
+              arr.className = 'text-amber-300 font-bold text-sm';
+              arr.innerHTML = `<svg width="24" height="12" viewBox="0 0 24 12"><line x1="0" y1="6" x2="18" y2="6" stroke="#fbbf24" stroke-width="2" class="arrow-flow"/><polyline points="14,2 20,6 14,10" fill="none" stroke="#fbbf24" stroke-width="2"/></svg>`;
+              wrap.appendChild(arr);
+            }
+            playChalkScratch();
+            await new Promise(r => setTimeout(r, Math.max(120, 260 / boardSpeed)));
+          }
+        }
+      }
+      $('chalk-cursor').classList.add('hidden');
+      if (lesson.mood === 'celebrating') setAndikaState('celebrating');
+      else setAndikaState(window.speechSynthesis?.speaking ? 'speaking' : 'idle');
+    }
+
+    // ==================== TEXT-TO-SPEECH (TTS) ====================
+    function populateVoices() {
+      const sel = $('set-voice');
+      if (!sel || !('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const sorted = [...voices].sort((a, b) => (b.lang.startsWith('id') ? 1 : 0) - (a.lang.startsWith('id') ? 1 : 0));
+      sel.innerHTML = sorted.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') || '<option value="">Default Browser</option>';
+      if (state.settings.ttsVoice) sel.value = state.settings.ttsVoice;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[#*`_]/g, ''));
+      u.lang = 'id-ID';
+      u.rate = state.settings.ttsRate || 1.0;
+      u.pitch = state.settings.ttsPitch || 1.0;
+      const voices = window.speechSynthesis.getVoices();
+      const chosen = voices.find(v => v.name === state.settings.ttsVoice) || voices.find(v => v.lang.startsWith('id'));
+      if (chosen) u.voice = chosen;
+      u.onstart = () => { if (state.andikaState !== 'writing') setAndikaState('speaking'); };
+      u.onend = () => { if (state.andikaState === 'speaking') setAndikaState('idle'); };
+      window.speechSynthesis.speak(u);
+    }
+
+    // ==================== USER DRAWING OVERLAY (MODE CORET) ====================
+    let drawMode = false, isDrawing = false;
+    function setupDrawingCanvas() {
+      const c = $('user-draw-canvas');
+      const ctx = c.getContext('2d');
+      const resize = () => {
+        const r = $('board-stage-inner').getBoundingClientRect();
+        c.width = Math.max(1, Math.round(r.width));
+        c.height = Math.max(1, Math.round(r.height));
+      };
+      const getPos = (e) => {
+        const r = c.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+      const start = (e) => {
+        if (!drawMode) return;
+        isDrawing = true;
+        const p = getPos(e);
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        e.preventDefault();
+      };
+      const move = (e) => {
+        if (!isDrawing || !drawMode) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+        e.preventDefault();
+      };
+      const end = () => { isDrawing = false; };
+      c.addEventListener('mousedown', start); c.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+      c.addEventListener('touchstart', start, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+
+      $('board-draw-toggle').addEventListener('click', () => {
+        drawMode = !drawMode;
+        if (drawMode) { resize(); }
+        c.classList.toggle('hidden', !drawMode);
+        $('draw-mode-badge').classList.toggle('hidden', !drawMode);
+        $('board-ask-sketch-btn').classList.toggle('hidden', !drawMode);
+        $('board-clear-sketch-btn').classList.toggle('hidden', !drawMode);
+        toast(drawMode ? 'Mode Coret aktif — gambar langsung di papan!' : 'Mode Coret dimatikan.', 'info');
+      });
+      $('board-clear-sketch-btn').addEventListener('click', () => ctx.clearRect(0, 0, c.width, c.height));
+      $('board-ask-sketch-btn').addEventListener('click', () => {
+        const dataUrl = c.toDataURL('image/png');
+        const base64 = dataUrl.split(',')[1];
+        sendToGemini('Tolong lihat coretan/sketsa yang baru aku gambar di papan tulis ini, jelaskan atau beri solusi langkah demi langkah di papan!', {
+          name: 'coretan-papan.png', kind: 'inline', mimeType: 'image/png', data: base64
+        });
+      });
+    }
+
+    // Export board PNG with word wrap
+    function downloadBoardPNG() {
+      const w = 1000, h = 640;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = state.jssMode ? '#081e1c' : '#0a1d26'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = state.jssMode ? '#10b981' : '#38e4ff'; ctx.lineWidth = 4; ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.fillStyle = state.jssMode ? '#34d399' : '#38e4ff'; ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(($('board-title').textContent || 'TanyAndika').slice(0, 56), 40, 62);
+      ctx.fillStyle = '#e0f2fe'; ctx.font = '19px sans-serif';
+      let y = 108;
+      const rawLines = ($('board-blocks').innerText || 'Belum ada catatan.').split('\n');
+      for (const rawLine of rawLines) {
+        const words = rawLine.split(' ');
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? cur + ' ' + word : word;
+          if (ctx.measureText(test).width > w - 80) {
+            if (y > h - 36) break;
+            ctx.fillText(cur, 40, y); y += 28; cur = word;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur && y <= h - 36) { ctx.fillText(cur, 40, y); y += 28; }
+        if (y > h - 36) break;
+      }
+      const a = document.createElement('a');
+      a.download = state.jssMode ? 'papan-tanyandika-jss.png' : 'papan-tanyandika.png';
+      a.href = c.toDataURL('image/png');
+      a.click();
+      toast('Papan tulis diunduh sebagai PNG!', 'success');
+    }
+
+    // ==================== BUILT-IN OFFLINE /jss KNOWLEDGE ENGINE ====================
+    function localJssLesson(query) {
+      const q = (query || '').toLowerCase();
+
+      if (q.includes('batal') || q.includes('undo') || q.includes('cancel') || q.includes('credit note') || q.includes('draft')) {
+        return DEMO_LESSONS.jss_batal;
+      }
+
+      if (q.includes('peran') || q.includes('admin') || q.includes('eva') || q.includes('login') || q.includes('akun') || q.includes('evolabs')) {
+        return {
+          spoken_reply: 'Di Odoo baru CV Java Super Sewing ada tiga pembagian wewenang utama: Admin Operasional, Accounting EVA, dan Evolabs untuk pengaturan sistem.',
+          board_title: 'JSS: Pembagian Peran & Login Odoo Baru',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Login Sistem: https://jss-odoo.evolabs.id' },
+            { type: 'bullet', text: 'Admin Operasional (javasupersewing@gmail.com): penawaran, order sewa & jual, pengiriman/pengembalian mesin, PO, penerimaan barang, nomor seri, scrap maintenance, dan stock opname.' },
+            { type: 'bullet', text: 'Accounting / EVA (javasupersewing.acc@gmail.com): bill & invoice, pembayaran, rekonsiliasi bank, aset, Faktur Pajak (Coretax), laporan, dan master data.' },
+            { type: 'bullet', text: 'Evolabs (SOP-MD-03): satu-satunya pengelola menu Settings & Apps.' },
+            { type: 'callout', text: 'Peringatan: Perubahan konfigurasi sistem/aplikasi jangan dilakukan mandiri; arahkan ke Evolabs sesuai SOP-MD-03.' }
+          ]
+        };
+      }
+
+      if (q.includes('bank') || q.includes('rekonsiliasi') || q.includes('bca') || q.includes('klikbca') || q.includes('pay-first') || q.includes('alat-bnk') || q.includes('kas')) {
+        return {
+          spoken_reply: 'Untuk bank, Odoo baru memakai prinsip pay-first lewat jurnal BCA 8030982305, lalu dicocokkan dengan mutasi KlikBCA hasil konversi ALAT-BNK-01 tiap minggu.',
+          board_title: 'JSS: Penagihan & Rekonsiliasi Bank (Pay-First)',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Alur Pay-First — Accounting / EVA (3 SOP, 7 WI)' },
+            { type: 'diagram_flow', steps: ['Pay di Invoice/Bill/PCR', 'Status Paid', 'CSV KlikBCA → ALAT-BNK-01', 'Rekonsiliasi Mingguan'] },
+            { type: 'bullet', text: 'Peran: Accounting / EVA di menu Invoicing.' },
+            { type: 'bullet', text: 'Pilih jurnal rekening BCA 8030982305 saat klik Pay agar status dokumen langsung Paid.' },
+            { type: 'bullet', text: 'Konversi mutasi KlikBCA dari CSV ke XLSX memakai alat ALAT-BNK-01 sebelum import ke Odoo.' },
+            { type: 'bullet', text: 'Area ini juga mencakup kas, kas kecil, dan Transfer Antar Kas/Bank.' },
+            { type: 'callout', text: 'Catatan: Gunakan metode pay-first secara konsisten agar mutasi bank mudah dicocokkan saat rekonsiliasi mingguan.' }
+          ]
+        };
+      }
+
+      if (q.includes('maintenance') || q.includes('perbaikan') || q.includes('scrap') || q.includes('rusak') || q.includes('65110080')) {
+        return {
+          spoken_reply: 'Untuk mesin rusak, Admin memindahkan unit ke WH/Perbaikan dan mencatat scrap sparepart ke akun 65110080. Biaya perbaikan non-stok dicatat EVA lewat PCR.',
+          board_title: 'JSS: Maintenance & Scrap Sparepart',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Area Maintenance (1 SOP, 4 WI)' },
+            { type: 'diagram_flow', steps: ['Mesin Rusak', 'WH/Perbaikan', 'Scrap 65110080', 'Biaya via PCR'] },
+            { type: 'bullet', text: 'Admin Operasional: pindahkan unit mesin rusak ke lokasi WH/Perbaikan.' },
+            { type: 'bullet', text: 'Admin Operasional: catat scrap maintenance sparepart ke akun 65110080.' },
+            { type: 'bullet', text: 'Accounting / EVA: biaya perbaikan non-stok dicatat melalui Purchase Receipt (PCR).' },
+            { type: 'callout', text: 'Pastikan nomor akun scrap 65110080 dipakai tepat supaya beban maintenance tidak tercampur dengan stok reguler.' }
+          ]
+        };
+      }
+
+      if (q.includes('opname') || q.includes('hitung') || q.includes('kuartal') || q.includes('fisik')) {
+        return {
+          spoken_reply: 'Stock opname dilakukan per Tanggal Hitung, dan opname mesin di customer dijalankan setiap kuartal. Gunakan Apply per Tanggal Hitung dan Undo bila perlu koreksi.',
+          board_title: 'JSS: Stock Opname (1 SOP, 4 WI)',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Jadwal & Aturan Stock Opname' },
+            { type: 'diagram_flow', steps: ['Hitung Fisik', 'Opname Customer (Kuartal)', 'Apply per Tanggal Hitung', 'Undo jika Koreksi'] },
+            { type: 'bullet', text: 'Peran pelaksana: Admin Operasional.' },
+            { type: 'bullet', text: 'Hitung fisik gudang dilakukan mengacu pada Tanggal Hitung.' },
+            { type: 'bullet', text: 'Opname mesin yang berada di customer wajib dijadwalkan per kuartal.' },
+            { type: 'callout', text: 'Gunakan fitur Apply per Tanggal Hitung untuk mengesahkan hasil; bila ada selisih input, pakai fitur Undo.' }
+          ]
+        };
+      }
+
+      if (q.includes('sewa') || q.includes('perpanjangan') || q.includes('skk') || q.includes('denda') || q.includes('deposit') || q.includes('komisi') || q.includes('h-3')) {
+        return {
+          spoken_reply: 'Area Penyewaan mencakup 1 SOP dan 14 WI dari penawaran plus SKK sampai komisi sewa. Pengingat H-3 terkirim otomatis setiap pagi sekitar jam 05.45 WIB.',
+          board_title: 'JSS: Penyewaan Mesin (1 SOP, 14 WI)',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Cakupan Operasional Penyewaan' },
+            { type: 'bullet', text: 'Alur utama: penawaran + SKK, pickup, invoice, perpanjangan, koreksi/batal perpanjangan.' },
+            { type: 'bullet', text: 'Kasus lanjutan: tukar unit, pengembalian, denda, deposit, dan komisi sewa.' },
+            { type: 'bullet', text: 'Pengingat otomatis: email pengingat masa sewa H-3 terkirim tiap pagi (~05.45 WIB).' },
+            { type: 'callout', text: 'Pengiriman dokumen: tidak ada tombol Send otomatis — Print → simpan PDF → kirim via WhatsApp → catat di Log note.' }
+          ]
+        };
+      }
+
+      if (q.includes('jual') || q.includes('penjualan') || q.includes('slr') || q.includes('coretax') || q.includes('remove') || q.includes('aset') || q.includes('susut')) {
+        return {
+          spoken_reply: 'Penjualan mesin mencakup DP tanpa invoice DP, e-Faktur Coretax, pelepasan aset otomatis Remove, dan Sales Receipt SLR untuk non-stok.',
+          board_title: 'JSS: Penjualan Mesin & Aset',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Penjualan Mesin (2 SOP, 14 WI) & Aset (3 SOP, 5 WI)' },
+            { type: 'bullet', text: 'Penjualan mesin baru/bekas sewa: DP tanpa invoice DP, backorder, retur, dan e-Faktur Coretax.' },
+            { type: 'bullet', text: 'Pelepasan aset bekas sewa berjalan otomatis dengan mekanisme Remove.' },
+            { type: 'bullet', text: 'Penjualan non-stok/lainnya dicatat menggunakan Sales Receipt (SLR).' },
+            { type: 'bullet', text: 'Area Aset (EVA): Asset Profile (pengelompokan pajak), penyusutan bulanan, dan pelepasan/penghapusan aset.' },
+            { type: 'callout', text: 'Peran: Admin menangani order & pengiriman; EVA menangani invoice, e-Faktur Coretax, SLR, dan pencatatan aset.' }
+          ]
+        };
+      }
+
+      if (q.includes('po') || q.includes('beli') || q.includes('pembelian') || q.includes('vendor') || q.includes('pcr') || q.includes('nomor seri')) {
+        return {
+          spoken_reply: 'Pada PO mesin, harga diisi nol dulu saat barang datang lalu dilengkapi dari bill vendor. Admin mencatat nomor seri, dan biaya non-stok masuk PCR.',
+          board_title: 'JSS: Pembelian Mesin & Sparepart (2 SOP, 14 WI)',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Alur Pembelian Odoo Baru' },
+            { type: 'diagram_flow', steps: ['PO Mesin (Harga 0)', 'Terima + Nomor Seri', 'Bill Vendor (Isi Harga)', 'PCR Biaya Non-Stok'] },
+            { type: 'bullet', text: 'Admin Operasional: buat PO mesin & sparepart, terima barang, dan catat nomor seri mesin.' },
+            { type: 'bullet', text: 'PO mesin datang dengan harga 0; nominal diisi belakangan sesuai bill vendor oleh Accounting / EVA.' },
+            { type: 'bullet', text: 'Mencakup juga DP ke vendor, retur/tukar barang, dan Purchase Receipt (PCR) untuk biaya non-stok.' },
+            { type: 'callout', text: 'Jangan lupa nomor seri saat penerimaan mesin agar Riwayat Mesin dan stok per unit tetap akurat.' }
+          ]
+        };
+      }
+
+      if (q.includes('kirim') || q.includes('send') || q.includes('whatsapp') || q.includes('wa') || q.includes('cetak') || q.includes('print') || q.includes('contact') || q.includes('invoicing') || q.includes('menu')) {
+        return {
+          spoken_reply: 'Di Odoo baru tidak ada tombol Send otomatis maupun menu Contacts terpisah. Cetak dokumen ke PDF lalu kirim via WhatsApp dan catat di Log note.',
+          board_title: 'JSS: Aturan Menu & Kirim Dokumen Odoo Baru',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Perbedaan Penting Odoo Baru' },
+            { type: 'bullet', text: 'Menu keuangan bernama Invoicing (bukan Accounting).' },
+            { type: 'bullet', text: 'Tidak ada aplikasi Contacts terpisah — buka dari Invoicing > Customers atau Vendors.' },
+            { type: 'diagram_flow', steps: ['Klik Print', 'Simpan PDF', 'Kirim via WhatsApp', 'Catat di Log note'] },
+            { type: 'callout', text: 'Peringatan: Tidak ada tombol Send otomatis ke customer/vendor. Selalu catat jejak pengiriman di Log note!' }
+          ]
+        };
+      }
+
+      if (q.includes('laporan') || q.includes('owner') || q.includes('mis') || q.includes('omzet') || q.includes('master')) {
+        return {
+          spoken_reply: 'Area Laporan Owner punya 3 SOP dan 9 WI meliputi MIS Reports, arus kas, Riwayat Mesin, dan Omzet. Master Data diatur EVA, sedangkan Settings dikunci oleh Evolabs.',
+          board_title: 'JSS: Laporan Owner & Master Data',
+          mood: 'explaining',
+          board_blocks: [
+            { type: 'heading', text: 'Laporan Owner (3 SOP, 9 WI)' },
+            { type: 'bullet', text: 'Paket laporan mingguan & bulanan untuk owner.' },
+            { type: 'bullet', text: 'Laba Rugi & Posisi Keuangan (MIS Reports), arus kas, Riwayat Mesin, dan Omzet.' },
+            { type: 'heading', text: 'Master Data (3 SOP, 8 WI)' },
+            { type: 'bullet', text: 'Produk, customer & vendor (data pajak Coretax, termin, komisi, batas kredit).' },
+            { type: 'callout', text: 'Konfigurasi sistem terkunci (SOP-MD-03) — perubahan Settings/Apps wajib melalui Evolabs.' }
+          ]
+        };
+      }
+
+      return {
+        spoken_reply: 'Mode JSS aktif! Berikut peta lengkap 9 area operasional CV Java Super Sewing di Odoo baru: 19 SOP dan 79 Work Instruction. Sebutkan topik spesifik kalau mau langkah detailnya!',
+        board_title: 'JSS: Peta 9 Area SOP & WI (19 SOP, 79 WI)',
+        mood: 'happy',
+        board_blocks: [
+          { type: 'heading', text: 'Odoo Baru: https://jss-odoo.evolabs.id (19 Nov 2026)' },
+          { type: 'bullet', text: '1. Penyewaan (1 SOP, 14 WI): penawaran+SKK, pickup, invoice, perpanjangan, tukar unit, denda, deposit, komisi.' },
+          { type: 'bullet', text: '2. Penjualan Mesin (2 SOP, 14 WI): baru/bekas sewa, DP tanpa invoice DP, Coretax, Remove, SLR.' },
+          { type: 'bullet', text: '3. Pembelian (2 SOP, 14 WI): PO mesin (harga 0 saat datang) & sparepart, nomor seri, DP vendor, PCR.' },
+          { type: 'bullet', text: '4. Penagihan & Bank (3 SOP, 7 WI): KlikBCA (ALAT-BNK-01), pay-first BCA 8030982305, kas kecil.' },
+          { type: 'bullet', text: '5. Aset (3 SOP, 5 WI): Asset Profile, penyusutan bulanan, pelepasan/penghapusan aset.' },
+          { type: 'bullet', text: '6. Laporan Owner (3 SOP, 9 WI): mingguan/bulanan, MIS Reports, arus kas, Riwayat Mesin, Omzet.' },
+          { type: 'bullet', text: '7. Master Data (3 SOP, 8 WI): produk, customer/vendor (Coretax, termin, kredit), SOP-MD-03.' },
+          { type: 'bullet', text: '8. Maintenance (1 SOP, 4 WI): WH/Perbaikan, scrap sparepart (65110080), biaya via PCR.' },
+          { type: 'bullet', text: '9. Stock Opname (1 SOP, 4 WI): per Tanggal Hitung, kuartalan, Apply, Undo.' },
+          { type: 'callout', text: 'Coba tanya: "/jss batalin PO", "/jss rekonsiliasi BCA", atau "/jss peran Admin vs EVA". Isi Gemini API Key di tab SOP & Setelan untuk penalaran AI bebas!' }
+        ]
+      };
+    }
+
+    // ==================== GEMINI API (STRUCTURED JSON + MULTIMODAL) ====================
+    async function callGeminiAPI(payload, retries = 2) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        const err = new Error('NO_API_KEY');
+        throw err;
+      }
+      const model = (state.settings.geminiModel || 'gemini-3-flash-preview').trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      for (let i = 0; i <= retries; i++) {
+        try {
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          if (i === retries) throw err;
+          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+        }
+      }
+    }
+
+    function buildSystemPrompt() {
+      const wib = getWIB();
+      const tasksTxt = state.tasks.filter(t => !t.selesai).map(t => `- #${t.id} [${t.prioritas}] ${t.judul} (${t.due_at || 'tanpa jam'})`).join('\n') || '(Kosong)';
+      const wTxt = state.weather ? `Cuaca ${state.weather.city}: ${state.weather.condition}, ${state.weather.temp}°C, hujan ${state.weather.rainToday}%` : `Kota: ${state.settings.city}`;
+      const baseSop = state.jssMode
+        ? `${state.settings.jssSop || DEFAULT_JSS_SOP}\n\n[Gaya Komunikasi Tambahan]\n${state.settings.sop || DEFAULT_SOP}`
+        : (state.settings.sop || DEFAULT_SOP);
+      return `${baseSop}
+
+[Konteks Live]
+- Mode Saat Ini: ${state.jssMode ? 'MODE /jss AKTIF (SOP & WI CV Java Super Sewing)' : 'Mode Umum'}
+- Waktu WIB sekarang: ${wib.fullStr} (${wib.longStr})
+- ${wTxt}
+- Tugas aktif:
+${tasksTxt}
+
+[FORMAT OUTPUT WAJIB JSON]
+Balas HANYA dengan JSON valid sesuai skema ini:
+{
+  "spoken_reply": "Kalimat lisan natural 1-3 kalimat untuk dibacakan TTS${state.jssMode ? ' (awali singkat dengan info Mode JSS bila relevan)' : ''}",
+  "board_title": "${state.jssMode ? 'JSS: Judul singkat SOP/WI' : 'Judul singkat di papan tulis'}",
+  "mood": "happy|explaining|thinking|celebrating|warning",
+  "board_blocks": [
+    { "type": "heading", "text": "..." },
+    { "type": "bullet", "text": "..." },
+    { "type": "formula", "text": "..." },
+    { "type": "code", "text": "..." },
+    { "type": "callout", "text": "..." },
+    { "type": "diagram_flow", "steps": ["Langkah 1", "Langkah 2", "Langkah 3"] }
+  ],
+  "actions": [
+    { "type": "add_task", "judul": "...", "due_at": "YYYY-MM-DD HH:MM", "prioritas": "tinggi|sedang|rendah" }
+  ]
+}`;
+    }
+
+    function parseLessonResponse(rawText) {
+      const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+      try {
+        const obj = JSON.parse(cleaned);
+        if (obj && obj.board_title && Array.isArray(obj.board_blocks)) return obj;
+      } catch (e) {}
+      const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+      return {
+        spoken_reply: lines[0]?.slice(0, 180) || 'Ini penjelasannya di papan tulis ya!',
+        board_title: state.jssMode ? 'JSS: Penjelasan TanyAndika' : 'Penjelasan TanyAndika',
+        mood: 'explaining',
+        board_blocks: lines.slice(0, 10).map(l => ({ type: 'bullet', text: l.replace(/^[\-\*\•]\s*/, '') })),
+        actions: []
+      };
+    }
+
+    async function executeActions(actions = []) {
+      for (const a of actions) {
+        if (a.type === 'add_task' && a.judul) {
+          addTask({ judul: a.judul, due_at: a.due_at || '', prioritas: a.prioritas || 'sedang' });
+          toast(`Andika mencatat: ${a.judul}`, 'success');
+        } else if (a.type === 'complete_task' && a.id) {
+          toggleTaskDone(a.id);
+        } else if (a.type === 'delete_task' && a.id) {
+          removeTask(a.id);
+        } else if (a.type === 'set_city' && a.kota) {
+          state.settings.city = a.kota; saveCloudSettings(); syncSettingsUI(); await fetchWeather(a.kota);
+        } else if (a.type === 'get_weather') {
+          await fetchWeather(a.kota || state.settings.city);
+        }
+      }
+    }
+
+    async function sendToGemini(userText, overrideAtt = null) {
+      if (state.isSending) return;
+      const att = overrideAtt || state.pendingAttachment;
+      const rawMsg = (userText || (att ? `Ringkas dan jelaskan isi file ${att.name} di papan tulis.` : '')).trim();
+      if (!rawMsg && !att) return;
+
+      // Command: exit /jss mode
+      if (/^\/selesai(\s|$)/i.test(rawMsg)) {
+        state.jssMode = false;
+        updateJssUI();
+        $('stage-input').value = '';
+        await playLessonOnBoard({
+          spoken_reply: 'Oke, mode JSS dimatikan. Kita kembali ke Mode Umum TanyAndika!',
+          board_title: 'Kembali ke Mode Umum',
+          mood: 'happy',
+          board_blocks: [
+            { type: 'callout', text: 'Mode /jss nonaktif. Ketik /jss kapan saja bila ingin membaca SOP & WI CV Java Super Sewing lagi.' }
+          ]
+        }, true);
+        toast('Keluar dari Mode /jss.', 'info');
+        return;
+      }
+
+      // Command trigger: enter /jss mode
+      const triggeredJss = /(^|\s)\/jss(\s|$)/i.test(rawMsg);
+      if (triggeredJss) {
+        if (!state.jssMode) {
+          state.jssMode = true;
+          updateJssUI();
+          playChime(880, 0.12);
+          toast('Mode /jss Aktif — SOP & WI CV Java Super Sewing!', 'success');
+        }
+      }
+
+      const cleanMsg = rawMsg.replace(/(^|\s)\/jss(\s|$)/gi, ' ').trim() || (state.jssMode ? 'Tampilkan peta 9 area SOP dan WI CV Java Super Sewing' : rawMsg);
+
+      state.isSending = true;
+      $('stage-send-btn').disabled = true;
+      $('stage-input').value = '';
+      setAndikaState('thinking');
+
+      state.pendingAttachment = null;
+      $('attachment-pill').classList.add('hidden');
+      $('stage-file-input').value = '';
+
+      try {
+        let lesson;
+        const apiKey = getGeminiApiKey();
+
+        if (!apiKey) {
+          // Offline fallback mode when no API key is configured yet
+          if (state.jssMode) {
+            lesson = localJssLesson(cleanMsg);
+            if (att) {
+              lesson.board_blocks.push({ type: 'callout', text: `File "${att.name}" terdeteksi. Untuk menganalisis isi file secara penuh dengan AI, tambahkan Gemini API Key di tab SOP & Setelan.` });
+            }
+          } else {
+            lesson = {
+              spoken_reply: 'Untuk membaca SOP CV Java Super Sewing, ketik slash jss! Atau tambahkan Gemini API Key di tab SOP dan Setelan agar aku bisa menjawab pertanyaan bebas.',
+              board_title: 'Mode Offline Aktif',
+              mood: 'explaining',
+              board_blocks: [
+                { type: 'heading', text: 'Dua Cara Pakai TanyAndika 4D di GitHub Pages' },
+                { type: 'bullet', text: '1. Langsung jalan tanpa API Key: ketik /jss diikuti pertanyaan SOP & WI CV Java Super Sewing.' },
+                { type: 'bullet', text: '2. Penalaran AI penuh: buka tab "SOP & Setelan" → isi Gemini API Key Anda → klik Simpan.' },
+                { type: 'callout', text: 'API Key hanya disimpan lokal di browser Anda (localStorage), tidak dikirim ke mana pun selain endpoint resmi Google Gemini API.' }
+              ]
+            };
+          }
+        } else {
+          const parts = att?.kind === 'inline'
+            ? [{ inlineData: { mimeType: att.mimeType, data: att.data } }, { text: cleanMsg }]
+            : att?.kind === 'text'
+              ? [{ text: `${cleanMsg}\n\n[File ${att.name}]:\n${att.data}` }]
+              : [{ text: cleanMsg }];
+
+          // Include recent turns for continuity
+          const recentTurns = state.messages
+            .filter(m => Boolean(m.jssMode) === state.jssMode)
+            .slice(-6)
+            .map(m => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text || '' }] }));
+
+          const data = await callGeminiAPI({
+            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+            contents: [...recentTurns, { role: 'user', parts }],
+            generationConfig: { responseMimeType: 'application/json' }
+          });
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          lesson = parseLessonResponse(raw);
+          await executeActions(lesson.actions);
+        }
+
+        state.messages.push({ role: 'user', text: rawMsg, jssMode: state.jssMode, time: getWIB().timeStr });
+        state.messages.push({ role: 'model', text: lesson.spoken_reply, lesson, jssMode: state.jssMode, time: getWIB().timeStr });
+        saveCloudMessages();
+        renderHistory();
+
+        await playLessonOnBoard(lesson, true);
+      } catch (e) {
+        if (state.jssMode) {
+          const fallback = localJssLesson(cleanMsg);
+          toast(`API Gemini gagal (${e.message}), menampilkan basis lokal /jss.`, 'warning');
+          await playLessonOnBoard(fallback, true);
+        } else {
+          setAndikaState('idle');
+          toast(`Koneksi Gemini API gagal (${e.message}). Cek API Key di tab SOP & Setelan.`, 'error');
+        }
+      } finally {
+        state.isSending = false;
+        $('stage-send-btn').disabled = false;
+      }
+    }
+
+    // ==================== FILE HANDLING ====================
+    async function processFile(file) {
+      if (!file) return;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      try {
+        if (['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+          const b64 = await new Promise((res, rej) => {
+            const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file);
+          });
+          state.pendingAttachment = { name: file.name, kind: 'inline', mimeType: file.type || (ext === 'pdf' ? 'application/pdf' : 'image/png'), data: b64, meta: `${Math.round(file.size / 1024)} KB` };
+        } else if (ext === 'xlsx' && window.XLSX) {
+          const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+          let txt = ''; wb.SheetNames.slice(0, 4).forEach(n => { txt += `\n### ${n}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n]).slice(0, 10000); });
+          state.pendingAttachment = { name: file.name, kind: 'text', data: txt.slice(0, 32000), meta: 'Excel XLSX' };
+        } else if (ext === 'docx' && window.mammoth) {
+          const res = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+          state.pendingAttachment = { name: file.name, kind: 'text', data: res.value.slice(0, 32000), meta: 'Word DOCX' };
+        } else if (['txt', 'md', 'csv', 'json'].includes(ext)) {
+          state.pendingAttachment = { name: file.name, kind: 'text', data: (await file.text()).slice(0, 32000), meta: ext.toUpperCase() };
+        } else {
+          toast(`Format .${ext} belum didukung.`, 'warning'); return;
+        }
+        $('attachment-pill-name').textContent = state.pendingAttachment.name;
+        $('attachment-pill-meta').textContent = state.pendingAttachment.meta;
+        $('attachment-pill').classList.remove('hidden');
+        toast(`File "${file.name}" siap dibahas di papan!`, 'success');
+      } catch (e) { toast('Gagal membaca file.', 'error'); }
+    }
+
+    // ==================== TASKS CRUD ====================
+    function addTask({ judul, due_at = '', prioritas = 'sedang', catatan = '' }) {
+      const t = { id: state.nextTaskId++, judul: judul.trim(), due_at: due_at.trim(), prioritas, catatan: catatan.trim(), selesai: false };
+      state.tasks.push(t);
+      saveCloudTask(t);
+      renderTasks(); renderBriefing();
+      addXP(10, `Tugas #${t.id} dicatat`);
+      return t;
+    }
+    function toggleTaskDone(id) {
+      const t = state.tasks.find(x => Number(x.id) === Number(id));
+      if (!t) return;
+      t.selesai = !t.selesai;
+      saveCloudTask(t);
+      if (t.selesai) addXP(15, `Tugas #${t.id} selesai!`);
+      renderTasks(); renderBriefing();
+    }
+    function removeTask(id) {
+      state.tasks = state.tasks.filter(x => Number(x.id) !== Number(id));
+      delCloudTask(id);
+      renderTasks(); renderBriefing();
+    }
+
+    function renderTasks() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.selesai).length;
+      const active = total - done;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      $('nav-task-badge').textContent = active;
+      $('tasks-pct').textContent = `${pct}%`;
+      $('tasks-ring').setAttribute('stroke-dashoffset', String(163.36 - (163.36 * pct) / 100));
+
+      document.querySelectorAll('.tfilter-btn').forEach(b => {
+        const act = b.dataset.tfilter === state.taskFilter;
+        b.className = `tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium ${act ? 'bg-cyan-400/20 text-cyan-300 border border-cyan-400/35' : 'text-slate-400 hover:text-white'}`;
+      });
+
+      const today = getWIB().dateStr;
+      const list = state.tasks.filter(t => {
+        if (state.taskFilter === 'active') return !t.selesai;
+        if (state.taskFilter === 'done') return t.selesai;
+        if (state.taskFilter === 'high') return !t.selesai && t.prioritas === 'tinggi';
+        if (state.taskFilter === 'today') return !t.selesai && (t.due_at.startsWith(today) || !t.due_at);
+        return true;
+      });
+
+      const el = $('tasks-container');
+      if (!list.length) {
+        el.innerHTML = `<div class="text-center py-10 glass rounded-2xl text-xs text-slate-400">Belum ada tugas pada filter ini.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(t => `
+        <div class="glass rounded-2xl p-3.5 flex items-start gap-3">
+          <button data-done="${t.id}" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${t.selesai ? 'bg-emerald-400 border-emerald-400 text-slate-950' : 'border-cyan-400/45'}">${t.selesai ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}</button>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium ${t.selesai ? 'line-through text-slate-500' : ''}"><span class="font-mono text-xs text-cyan-400 mr-1">#${t.id}</span>${esc(t.judul)}</p>
+            ${t.catatan ? `<p class="text-xs text-slate-400 mt-0.5">${esc(t.catatan)}</p>` : ''}
+            <p class="text-[11px] font-mono text-slate-400 mt-1">${t.due_at ? t.due_at + ' WIB' : 'Tanpa jadwal'} • <span class="uppercase">${t.prioritas}</span></p>
+          </div>
+          <div class="flex gap-1">
+            <button data-edit="${t.id}" class="p-1.5 rounded-lg hover:bg-cyan-400/15 text-slate-400 hover:text-cyan-300"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+            <button data-del="${t.id}" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>`).join('');
+      el.querySelectorAll('[data-done]').forEach(b => b.onclick = () => toggleTaskDone(b.dataset.done));
+      el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (await confirmDialog('Hapus Tugas', `Hapus tugas #${b.dataset.del}?`)) removeTask(b.dataset.del); });
+      el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+        const t = state.tasks.find(x => Number(x.id) === Number(b.dataset.edit));
+        if (!t) return;
+        $('edit-task-id').value = t.id; $('edit-task-title').value = t.judul;
+        $('edit-task-due').value = t.due_at ? t.due_at.replace(' ', 'T') : '';
+        $('edit-task-priority').value = t.prioritas; $('edit-task-notes').value = t.catatan || '';
+        $('edit-task-modal').classList.remove('hidden'); $('edit-task-modal').classList.add('flex');
+      });
+      lucide.createIcons({ nodes: [el] });
+    }
+
+    // ==================== WEATHER & BRIEFING ====================
+    async function fetchWeather(city) {
+      const q = (city || state.settings.city || 'Semarang').trim();
+      try {
+        const geo = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=id&format=json`)).json();
+        if (!geo.results?.length) throw new Error('Kota tidak ditemukan');
+        const loc = geo.results[0];
+        const fc = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=Asia/Jakarta&forecast_days=2`)).json();
+        state.weather = {
+          city: loc.name,
+          temp: Math.round(fc.current.temperature_2m),
+          humidity: fc.current.relative_humidity_2m,
+          wind: fc.current.wind_speed_10m,
+          condition: WMO_CODES[fc.current.weather_code] || 'Berawan',
+          rainToday: fc.daily.precipitation_probability_max[0] ?? 0,
+          rainTomorrow: fc.daily.precipitation_probability_max[1] ?? 0,
+          maxToday: Math.round(fc.daily.temperature_2m_max[0]),
+          minToday: Math.round(fc.daily.temperature_2m_min[0])
+        };
+        renderBriefing();
+        return state.weather;
+      } catch (e) { toast('Gagal memuat cuaca.', 'error'); }
+    }
+
+    function renderBriefing() {
+      const wib = getWIB();
+      $('briefing-date').textContent = wib.longStr;
+      const act = state.tasks.filter(t => !t.selesai);
+      $('st-active').textContent = act.length;
+      $('st-today').textContent = act.filter(t => t.due_at.startsWith(wib.dateStr)).length;
+      $('st-high').textContent = act.filter(t => t.prioritas === 'tinggi').length;
+      $('st-done').textContent = state.tasks.filter(t => t.selesai).length;
+      if (state.weather) {
+        $('w-city').textContent = state.weather.city;
+        $('w-temp').textContent = `${state.weather.temp}°C`;
+        $('w-cond').textContent = state.weather.condition;
+        $('w-meta').textContent = `Diperbarui ${wib.timeStr} WIB • Open-Meteo`;
+        $('w-forecast').innerHTML = `
+          <div class="glass rounded-xl p-3 text-center"><p class="text-[11px] text-slate-400">Kelembapan</p><p class="font-mono font-bold mt-0.5">${state.weather.humidity}%</p></div>
+          <div class="glass rounded-xl p-3 text-center"><p class="text-[11px] text-slate-400">Angin</p><p class="font-mono font-bold mt-0.5">${state.weather.wind} km/j</p></div>
+          <div class="glass rounded-xl p-3 text-center"><p class="text-[11px] text-slate-400">Hujan Hari Ini</p><p class="font-mono font-bold mt-0.5">${state.weather.rainToday}%</p></div>
+          <div class="glass rounded-xl p-3 text-center"><p class="text-[11px] text-slate-400">Hujan Besok</p><p class="font-mono font-bold mt-0.5">${state.weather.rainTomorrow}%</p></div>`;
+      }
+    }
+
+    // ==================== HISTORY DRAWER ====================
+    function renderHistory() {
+      const el = $('history-list');
+      if (!state.messages.length) {
+        el.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat pelajaran.</p>';
+        return;
+      }
+      el.innerHTML = state.messages.map((m, idx) => `
+        <div class="p-3 rounded-xl ${m.role === 'user' ? (m.jssMode ? 'bg-emerald-500/15 border border-emerald-400/30' : 'bg-cyan-500/15 border border-cyan-400/25') : 'bg-white/5 border border-white/10'} text-xs space-y-1.5">
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono"><span>${m.role === 'user' ? 'Kamu' : 'TanyAndika'}${m.jssMode ? ' • /jss' : ''}</span><span>${esc(m.time || '')}</span></div>
+          <p class="leading-relaxed">${esc(m.text)}</p>
+          ${m.lesson ? `<button data-replay-idx="${idx}" class="text-[11px] ${m.jssMode ? 'text-emerald-300' : 'text-cyan-300'} hover:underline flex items-center gap-1"><i data-lucide="presentation" class="w-3 h-3"></i>Tampilkan ulang di Papan</button>` : ''}
+        </div>`).join('');
+      el.querySelectorAll('[data-replay-idx]').forEach(b => b.onclick = () => {
+        const item = state.messages[Number(b.dataset.replayIdx)];
+        if (item?.lesson) {
+          state.jssMode = Boolean(item.jssMode);
+          updateJssUI();
+          closeDrawer(); switchTab('stage'); playLessonOnBoard(item.lesson, true);
+        }
+      });
+      lucide.createIcons({ nodes: [el] });
+    }
+
+    function openDrawer() { $('history-drawer').classList.remove('translate-x-full'); $('drawer-backdrop').classList.remove('hidden'); }
+    function closeDrawer() { $('history-drawer').classList.add('translate-x-full'); $('drawer-backdrop').classList.add('hidden'); }
+
+    // ==================== POMODORO & AMBIENT AUDIO ====================
+    let fTotal = 1500, fRemain = 1500, fInt = null, fRun = false, ambCtx = null, ambGain = null, ambNodes = [], ambType = null;
+    function renderFocus() {
+      const m = String(Math.floor(fRemain / 60)).padStart(2, '0'), s = String(fRemain % 60).padStart(2, '0');
+      $('focus-clock').textContent = `${m}:${s}`;
+      $('focus-ring').setAttribute('stroke-dashoffset', String(666 * (1 - fRemain / fTotal)));
+    }
+    function stopAmb() { ambNodes.forEach(n => { try { n.stop?.(); n.disconnect?.(); } catch (e) {} }); ambNodes = []; ambType = null; document.querySelectorAll('.amb-btn').forEach(b => b.classList.remove('border-cyan-400', 'text-cyan-300')); }
+    function toggleAmb(type) {
+      if (ambType === type) { stopAmb(); return; }
+      stopAmb();
+      if (!ambCtx) ambCtx = new (window.AudioContext || window.webkitAudioContext)();
+      ambGain = ambCtx.createGain(); ambGain.gain.value = Number($('amb-vol').value); ambGain.connect(ambCtx.destination);
+      if (type === 'drone') {
+        [146.83, 220, 293.66].forEach(fr => {
+          const o = ambCtx.createOscillator(), g = ambCtx.createGain();
+          o.type = 'sine'; o.frequency.value = fr; g.gain.value = 0.08;
+          o.connect(g); g.connect(ambGain); o.start(); ambNodes.push(o, g);
+        });
+      } else {
+        const buf = ambCtx.createBuffer(1, ambCtx.sampleRate * 2, ambCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.25;
+        const src = ambCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+        const flt = ambCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = type === 'rain' ? 950 : 2800;
+        src.connect(flt); flt.connect(ambGain); src.start(); ambNodes.push(src, flt);
+      }
+      ambType = type;
+      document.querySelector(`[data-amb="${type}"]`)?.classList.add('border-cyan-400', 'text-cyan-300');
+    }
+
+    // ==================== NAVIGATION & CAMERA ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => { p.classList.add('hidden'); p.classList.remove('flex'); });
+      const el = $(`tab-${tab}`);
+      if (el) { el.classList.remove('hidden'); if (tab === 'stage') el.classList.add('flex'); }
+      document.querySelectorAll('.nav-pill').forEach(b => {
+        const act = b.dataset.tab === tab;
+        b.className = `nav-pill px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${act ? 'bg-cyan-400 text-slate-950 shadow' : 'text-slate-300 hover:text-white'}`;
+      });
+      document.querySelectorAll('.mob-tab').forEach(b => {
+        b.className = `mob-tab flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium ${b.dataset.tab === tab ? 'text-cyan-300' : 'text-slate-400'}`;
+      });
+      if (tab === 'briefing' && !state.weather) fetchWeather(state.settings.city);
+    }
+
+    function setCamera(preset) {
+      state.camPreset = preset;
+      const vp = $('stage-viewport');
+      vp.classList.remove('cam-andika', 'cam-board');
+      if (preset === 'andika') vp.classList.add('cam-andika');
+      if (preset === 'board') vp.classList.add('cam-board');
+      document.querySelectorAll('.cam-pill').forEach(b => {
+        b.className = `cam-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition ${b.dataset.cam === preset ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'}`;
+      });
+    }
+
+    function syncApiStatusBadge() {
+      const hasKey = Boolean(getGeminiApiKey());
+      const badge = $('api-status-badge');
+      if (!badge) return;
+      if (hasKey) {
+        badge.textContent = 'Gemini AI Aktif';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/45';
+      } else {
+        badge.textContent = 'Mode Lokal /jss Siap';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/35';
+      }
+    }
+
+    function syncSettingsUI() {
+      $('set-sop-editor').value = state.settings.sop;
+      $('set-jss-sop-editor').value = state.settings.jssSop || DEFAULT_JSS_SOP;
+      $('set-api-key').value = getGeminiApiKey();
+      $('set-api-model').value = state.settings.geminiModel || 'gemini-3-flash-preview';
+      syncApiStatusBadge();
+      $('set-city').value = state.settings.city;
+      $('set-rate').value = state.settings.ttsRate; $('set-rate-lbl').textContent = `${state.settings.ttsRate}x`;
+      $('set-pitch').value = state.settings.ttsPitch; $('set-pitch-lbl').textContent = state.settings.ttsPitch;
+      $('set-chalk-sfx').textContent = `Suara Kapur: ${state.settings.chalkSfx ? 'Aktif' : 'Nonaktif'}`;
+      $('set-tts-auto').textContent = `Auto-TTS: ${state.settings.ttsEnabled ? 'Aktif' : 'Nonaktif'}`;
+      $('set-quality-btn').textContent = `Kualitas 3D: ${state.settings.quality3d === 'high' ? 'Penuh' : 'Hemat'}`;
+      $('set-ref-badge-btn').textContent = `Badge Potret: ${state.settings.showRefBadge ? 'Aktif' : 'Nonaktif'}`;
+      $('ref-portrait-badge').classList.toggle('hidden', !state.settings.showRefBadge);
+      if (state.settings.customAvatar) {
+        $('ref-portrait-img').src = state.settings.customAvatar;
+        $('brand-badge-slot').innerHTML = `<img src="${state.settings.customAvatar}" class="w-full h-full object-cover" />`;
+      }
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
+    document.querySelectorAll('[data-mobile-view]').forEach(b => b.addEventListener('click', () => {
+      state.mobileView = b.dataset.mobileView;
+      document.querySelectorAll('.mob-view-btn').forEach(x => x.className = `mob-view-btn px-2.5 py-1 rounded-full text-[10px] font-semibold ${x.dataset.mobileView === state.mobileView ? 'bg-cyan-400/20 text-cyan-300' : 'text-slate-300'}`);
+      $('andika-layer').classList.toggle('hidden', state.mobileView === 'board');
+      $('board-layer').classList.toggle('hidden', state.mobileView === 'andika');
+      $('andika-layer').style.height = state.mobileView === 'andika' ? '100%' : '';
+    }));
+
+    // Top bar /jss quick toggle
+    $('top-jss-toggle').addEventListener('click', () => {
+      state.jssMode = !state.jssMode;
+      updateJssUI();
+      setAndikaState('idle');
+      playChime(state.jssMode ? 880 : 520, 0.1);
+      toast(state.jssMode ? 'Mode /jss Aktif — SOP & WI CV Java Super Sewing siap!' : 'Kembali ke Mode Umum.', state.jssMode ? 'success' : 'info');
+    });
+
+    // Pointer parallax
+    window.addEventListener('pointermove', (e) => {
+      targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      targetMouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma !== null && e.beta !== null) {
+        targetMouse.x = Math.max(-1, Math.min(1, e.gamma / 30));
+        targetMouse.y = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+      }
+    });
+
+    // Click Andika to wave / greet
+    $('andika-rig-wrap').addEventListener('click', () => {
+      setAndikaState('celebrating');
+      playChime(660, 0.09);
+      const line = state.jssMode
+        ? 'Mode JSS aktif! Tanya prosedur Odoo CV Java Super Sewing, nanti aku tulis lengkap di papan tulis.'
+        : 'Hai! Aku TanyAndika. Ketik /jss untuk masuk mode SOP CV Java Super Sewing, atau tanya apa saja!';
+      $('andika-speech-text').textContent = line;
+      $('andika-speech-bubble').classList.remove('hidden');
+      if (state.settings.ttsEnabled) speakText(line);
+    });
+
+    // Stage form & chips
+    $('stage-form').addEventListener('submit', (e) => { e.preventDefault(); sendToGemini($('stage-input').value); });
+    document.querySelectorAll('.stage-chip').forEach(c => c.addEventListener('click', () => sendToGemini(c.textContent.trim())));
+    document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.demo === 'jss_batal') { state.jssMode = true; updateJssUI(); }
+      playLessonOnBoard(DEMO_LESSONS[b.dataset.demo], true);
+    }));
+
+    // File attach & drag-and-drop
+    $('stage-attach-btn').addEventListener('click', () => $('stage-file-input').click());
+    $('stage-file-input').addEventListener('change', (e) => e.target.files?.[0] && processFile(e.target.files[0]));
+    $('attachment-remove-btn').addEventListener('click', () => { state.pendingAttachment = null; $('attachment-pill').classList.add('hidden'); });
+    const stageSec = $('tab-stage');
+    ['dragenter', 'dragover'].forEach(ev => stageSec.addEventListener(ev, (e) => { e.preventDefault(); $('stage-drop-overlay').classList.remove('hidden'); $('stage-drop-overlay').classList.add('flex'); }));
+    ['dragleave', 'drop'].forEach(ev => stageSec.addEventListener(ev, (e) => { e.preventDefault(); if (ev === 'drop' || e.target === stageSec) { $('stage-drop-overlay').classList.add('hidden'); $('stage-drop-overlay').classList.remove('flex'); } }));
+    stageSec.addEventListener('drop', (e) => e.dataTransfer?.files?.[0] && processFile(e.dataTransfer.files[0]));
+
+    // Mic (SpeechRecognition id-ID)
+    $('stage-mic-btn').addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('Browser belum mendukung input suara.', 'warning'); return; }
+      const rec = new SR(); rec.lang = 'id-ID';
+      setAndikaState('listening');
+      $('stage-mic-btn').classList.add('text-rose-400', 'animate-pulse');
+      rec.onresult = (e) => { $('stage-input').value = e.results[0][0].transcript; sendToGemini($('stage-input').value); };
+      rec.onend = () => { $('stage-mic-btn').classList.remove('text-rose-400', 'animate-pulse'); if (state.andikaState === 'listening') setAndikaState('idle'); };
+      rec.start();
+    });
+
+    // TTS Toggle
+    $('stage-tts-btn').addEventListener('click', () => {
+      state.settings.ttsEnabled = !state.settings.ttsEnabled;
+      if (!state.settings.ttsEnabled) window.speechSynthesis?.cancel();
+      saveCloudSettings(); syncSettingsUI();
+      toast(state.settings.ttsEnabled ? 'Suara Andika diaktifkan.' : 'Suara Andika dibisukan.', 'info');
+    });
+
+    // Board Controls
+    $('board-speed-btn').addEventListener('click', () => {
+      boardSpeed = boardSpeed === 1 ? 1.5 : boardSpeed === 1.5 ? 2 : 1;
+      $('board-speed-btn').textContent = `${boardSpeed}x`;
+    });
+    $('board-play-btn').addEventListener('click', () => {
+      boardPaused = !boardPaused;
+      $('board-play-btn').innerHTML = `<i data-lucide="${boardPaused ? 'play' : 'pause'}" class="w-3.5 h-3.5"></i>`;
+      lucide.createIcons({ nodes: [$('board-play-btn')] });
+    });
+    $('board-replay-btn').addEventListener('click', () => lastLessonData && playLessonOnBoard(lastLessonData, false));
+    $('board-clear-btn').addEventListener('click', () => { boardRunId++; $('board-blocks').innerHTML = ''; $('board-empty').classList.remove('hidden'); $('chalk-cursor').classList.add('hidden'); $('board-title').textContent = state.jssMode ? 'Papan Tulis Mode /jss' : 'Papan Tulis TanyAndika'; });
+    $('board-copy-btn').addEventListener('click', () => copyText(`${$('board-title').textContent}\n\n${$('board-blocks').innerText}`, 'Catatan papan disalin!'));
+    $('board-png-btn').addEventListener('click', downloadBoardPNG);
+
+    // History Drawer
+    $('open-history-btn').addEventListener('click', openDrawer);
+    $('drawer-close-btn').addEventListener('click', closeDrawer);
+    $('drawer-backdrop').addEventListener('click', closeDrawer);
+    $('drawer-clear-btn').addEventListener('click', async () => { if (await confirmDialog('Hapus Riwayat', 'Bersihkan semua riwayat pelajaran?')) { state.messages = []; saveCloudMessages(); renderHistory(); } });
+
+    // Tasks
+    $('add-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      addTask({ judul: $('task-title').value, due_at: $('task-due').value ? $('task-due').value.replace('T', ' ') : '', prioritas: $('task-prio').value, catatan: $('task-notes').value });
+      $('task-title').value = ''; $('task-due').value = ''; $('task-notes').value = '';
+    });
+    document.querySelectorAll('.tfilter-btn').forEach(b => b.addEventListener('click', () => { state.taskFilter = b.dataset.tfilter; renderTasks(); }));
+    $('edit-task-close').onclick = $('edit-task-cancel').onclick = () => { $('edit-task-modal').classList.add('hidden'); $('edit-task-modal').classList.remove('flex'); };
+    $('edit-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = state.tasks.find(x => Number(x.id) === Number($('edit-task-id').value));
+      if (t) {
+        t.judul = $('edit-task-title').value.trim(); t.due_at = $('edit-task-due').value ? $('edit-task-due').value.replace('T', ' ') : '';
+        t.prioritas = $('edit-task-priority').value; t.catatan = $('edit-task-notes').value.trim();
+        saveCloudTask(t); renderTasks(); renderBriefing(); toast(`Tugas #${t.id} diperbarui.`, 'success');
+      }
+      $('edit-task-modal').classList.add('hidden'); $('edit-task-modal').classList.remove('flex');
+    });
+    $('tasks-notif-btn').addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      const p = await Notification.requestPermission();
+      toast(p === 'granted' ? 'Notifikasi browser aktif!' : 'Izin notifikasi ditolak.', p === 'granted' ? 'success' : 'warning');
+    });
+    $('tasks-ics-btn').addEventListener('click', () => {
+      const toIcsDT = (due) => {
+        if (!due) return '20261227T090000';
+        const m = due.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+        if (!m) return '20261227T090000';
+        return `${m[1]}${m[2]}${m[3]}T${m[4]}${m[5]}00`;
+      };
+      const addHour = (ics) => {
+        const hh = String((parseInt(ics.slice(9, 11), 10) + 1) % 24).padStart(2, '0');
+        return `${ics.slice(0, 9)}${hh}${ics.slice(11)}`;
+      };
+      const ev = state.tasks.filter(t => !t.selesai).map(t => {
+        const start = toIcsDT(t.due_at);
+        return `BEGIN:VEVENT\r\nUID:ta-${t.id}@tanyandika\r\nSUMMARY:${t.judul}\r\nDTSTART;TZID=Asia/Jakarta:${start}\r\nDTEND;TZID=Asia/Jakarta:${addHour(start)}\r\nEND:VEVENT`;
+      }).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TanyAndika//ID\r\n${ev}\r\nEND:VCALENDAR`], { type: 'text/calendar' })); a.download = 'TanyAndika.ics'; a.click();
+    });
+    $('tasks-backup-btn').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ tasks: state.tasks, settings: state.settings, stats: state.stats }, null, 2)], { type: 'application/json' })); a.download = 'tanyandika-4d-backup.json'; a.click();
+    });
+    $('tasks-import-btn').addEventListener('click', () => $('tasks-import-input').click());
+    $('tasks-import-input').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { const d = JSON.parse(await f.text()); if (Array.isArray(d.tasks)) state.tasks = d.tasks; if (d.stats) state.stats = d.stats; if (d.settings) state.settings = { ...state.settings, ...d.settings }; renderTasks(); renderBriefing(); renderXP(); syncSettingsUI(); persistLocal(); toast('Backup diimpor!', 'success'); } catch (err) { toast('File JSON tidak valid.', 'error'); }
+    });
+
+    // Briefing Present on 4D Board
+    $('w-refresh').addEventListener('click', () => fetchWeather(state.settings.city));
+    $('present-briefing-btn').addEventListener('click', async () => {
+      if (!state.weather) await fetchWeather(state.settings.city);
+      const w = state.weather;
+      const topTasks = state.tasks.filter(t => !t.selesai).slice(0, 4);
+      const lesson = {
+        spoken_reply: `Halo! Ini briefing harianmu. Di ${w ? w.city : state.settings.city} cuaca ${w ? w.condition + ' ' + w.temp + ' derajat' : 'belum dimuat'}, dan kamu punya ${topTasks.length} agenda prioritas.`,
+        board_title: `Briefing Harian — ${getWIB().dateStr}`,
+        mood: 'happy',
+        board_blocks: [
+          { type: 'heading', text: 'Cuaca & Kondisi Hari Ini' },
+          { type: 'callout', text: w ? `${w.city}: ${w.condition}, ${w.temp}°C (min ${w.minToday}° / maks ${w.maxToday}°C), peluang hujan ${w.rainToday}%.` : 'Data cuaca belum tersedia.' },
+          { type: 'heading', text: 'Agenda Prioritas' },
+          ...(topTasks.length ? topTasks.map(t => ({ type: 'bullet', text: `#${t.id} [${t.prioritas.toUpperCase()}] ${t.judul} ${t.due_at ? '— ' + t.due_at + ' WIB' : ''}` })) : [{ type: 'bullet', text: 'Belum ada tugas aktif hari ini. Waktunya merencanakan!' }])
+        ]
+      };
+      switchTab('stage');
+      playLessonOnBoard(lesson, true);
+    });
+
+    // Focus Pomodoro
+    document.querySelectorAll('.fpreset').forEach(b => b.addEventListener('click', () => { clearInterval(fInt); fRun = false; fTotal = Number(b.dataset.fmin) * 60; fRemain = fTotal; renderFocus(); $('focus-start').textContent = 'Mulai'; }));
+    $('fcustom-set').addEventListener('click', () => { const m = Math.max(1, Math.min(120, Number($('fcustom').value) || 25)); clearInterval(fInt); fRun = false; fTotal = m * 60; fRemain = fTotal; renderFocus(); });
+    $('focus-start').addEventListener('click', () => {
+      if (fRun) { clearInterval(fInt); fRun = false; $('focus-start').textContent = 'Lanjut'; $('focus-label').textContent = 'Dijeda'; }
+      else {
+        fRun = true; $('focus-start').textContent = 'Jeda'; $('focus-label').textContent = 'Sedang Fokus...';
+        fInt = setInterval(() => {
+          fRemain--; renderFocus();
+          if (fRemain <= 0) { clearInterval(fInt); fRun = false; fRemain = fTotal; renderFocus(); $('focus-start').textContent = 'Mulai'; addXP(25, 'Sesi fokus tuntas!'); }
+        }, 1000);
+      }
+    });
+    $('focus-reset').addEventListener('click', () => { clearInterval(fInt); fRun = false; fRemain = fTotal; renderFocus(); $('focus-start').textContent = 'Mulai'; $('focus-label').textContent = 'Siap Fokus'; });
+    document.querySelectorAll('.amb-btn').forEach(b => b.addEventListener('click', () => toggleAmb(b.dataset.amb)));
+    $('amb-vol').addEventListener('input', (e) => { $('amb-vol-lbl').textContent = `${Math.round(e.target.value * 100)}%`; if (ambGain) ambGain.gain.value = Number(e.target.value); });
+
+    // Settings — Gemini API Key
+    $('set-api-toggle').addEventListener('click', () => {
+      const inp = $('set-api-key');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      $('set-api-toggle').textContent = show ? 'Sembunyi' : 'Lihat';
+    });
+    $('set-api-save').addEventListener('click', () => {
+      setGeminiApiKey($('set-api-key').value);
+      state.settings.geminiModel = $('set-api-model').value.trim() || 'gemini-3-flash-preview';
+      saveCloudSettings();
+      syncApiStatusBadge();
+      toast(getGeminiApiKey() ? 'Gemini API Key tersimpan di browser!' : 'API Key kosong — mode lokal /jss tetap aktif.', 'success');
+    });
+    $('set-api-clear').addEventListener('click', () => {
+      setGeminiApiKey('');
+      $('set-api-key').value = '';
+      syncApiStatusBadge();
+      toast('API Key dihapus dari browser.', 'info');
+    });
+
+    // Settings — Voice, Visual, SOPs
+    $('set-voice').addEventListener('change', (e) => { state.settings.ttsVoice = e.target.value; saveCloudSettings(); });
+    $('set-rate').addEventListener('input', (e) => { state.settings.ttsRate = Number(e.target.value); $('set-rate-lbl').textContent = `${e.target.value}x`; saveCloudSettings(); });
+    $('set-pitch').addEventListener('input', (e) => { state.settings.ttsPitch = Number(e.target.value); $('set-pitch-lbl').textContent = e.target.value; saveCloudSettings(); });
+    $('set-chalk-sfx').addEventListener('click', () => { state.settings.chalkSfx = !state.settings.chalkSfx; saveCloudSettings(); syncSettingsUI(); });
+    $('set-tts-auto').addEventListener('click', () => { state.settings.ttsEnabled = !state.settings.ttsEnabled; saveCloudSettings(); syncSettingsUI(); });
+    $('set-city-save').addEventListener('click', () => { state.settings.city = $('set-city').value.trim() || 'Semarang'; saveCloudSettings(); fetchWeather(state.settings.city); toast(`Kota disimpan: ${state.settings.city}`, 'success'); });
+    $('set-quality-btn').addEventListener('click', () => { state.settings.quality3d = state.settings.quality3d === 'high' ? 'low' : 'high'; saveCloudSettings(); syncSettingsUI(); toast('Kualitas 3D diperbarui (muat ulang untuk jumlah partikel).', 'info'); });
+    $('set-ref-badge-btn').addEventListener('click', () => { state.settings.showRefBadge = !state.settings.showRefBadge; saveCloudSettings(); syncSettingsUI(); });
+    $('set-avatar-btn').addEventListener('click', () => $('set-avatar-input').click());
+    $('set-avatar-input').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { state.settings.customAvatar = String(r.result); state.settings.showRefBadge = true; saveCloudSettings(); syncSettingsUI(); toast('Avatar kustom disimpan!', 'success'); }; r.readAsDataURL(f);
+    });
+    $('set-avatar-reset').addEventListener('click', () => { state.settings.customAvatar = ''; state.settings.showRefBadge = false; saveCloudSettings(); syncSettingsUI(); $('brand-badge-slot').innerHTML = '<span class="font-display font-extrabold text-sm text-cyan-300 tracking-tight">TA</span>'; });
+    $('set-jss-sop-save').addEventListener('click', () => { state.settings.jssSop = $('set-jss-sop-editor').value.trim() || DEFAULT_JSS_SOP; saveCloudSettings(); toast('Basis SOP /jss disimpan!', 'success'); });
+    $('set-jss-sop-reset').addEventListener('click', () => { state.settings.jssSop = DEFAULT_JSS_SOP; saveCloudSettings(); syncSettingsUI(); toast('SOP /jss dikembalikan default.', 'info'); });
+    $('set-sop-save').addEventListener('click', () => { state.settings.sop = $('set-sop-editor').value.trim() || DEFAULT_SOP; saveCloudSettings(); toast('SOP umum disimpan!', 'success'); });
+    $('set-sop-reset').addEventListener('click', () => { state.settings.sop = DEFAULT_SOP; saveCloudSettings(); syncSettingsUI(); toast('SOP umum dikembalikan default.', 'info'); });
+    $('reset-all-btn').addEventListener('click', async () => {
+      if (await confirmDialog('Reset Semua Data', 'Hapus seluruh tugas, riwayat, API key, dan pengaturan lokal?')) {
+        localStorage.removeItem('tanyandika4d_data');
+        localStorage.removeItem('tanyandika4d_gemini_key');
+        location.reload();
+      }
+    });
+
+    // ==================== BOOT ====================
+    function boot() {
+      hydrateLocal();
+      initThreeBackground();
+      setupDrawingCanvas();
+      syncSettingsUI();
+      updateJssUI();
+      renderXP();
+      renderTasks();
+      renderBriefing();
+      renderHistory();
+      renderFocus();
+      switchTab('stage');
+      setCamera('studio');
+      setAndikaState('idle');
+      populateVoices();
+      if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoices;
+      fetchWeather(state.settings.city);
+      initCloud();
+      setInterval(() => {
+        const w = getWIB();
+        $('header-clock').textContent = w.secStr;
+        state.tasks.forEach(t => {
+          if (!t.selesai && t.due_at === w.fullStr && !state.remindedIds.has(t.id)) {
+            state.remindedIds.add(t.id);
+            toast(`Pengingat #${t.id}: ${t.judul}`, 'warning');
+            if ('Notification' in window && Notification.permission === 'granted') new Notification('TanyAndika 4D', { body: t.judul });
+          }
+        });
+      }, 1000);
+      lucide.createIcons();
+      requestAnimationFrame(animate);
+    }
+    window.addEventListener('load', boot);
+  </script>
 </body>
 </html>
