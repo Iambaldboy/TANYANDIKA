@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tanya Andika — Asisten AI & Mode /jss (CV Java Super Sewing)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">TA</div>
+        <div>
+          <h1>Tanya Andika</h1>
+          <p class="subtitle">AI Assistant &bull; Mode <code>/jss</code></p>
+        </div>
+      </div>
+
+      <button id="newChatBtn" class="btn-primary full">+ Percakapan Baru</button>
+
+      <div class="sidebar-section">
+        <div class="section-label">Status Mode</div>
+        <div id="modeIndicator" class="mode-pill normal">Mode Umum</div>
+        <p class="hint">Ketik <code>/jss</code> di pesan untuk masuk ke basis SOP &amp; WI CV Java Super Sewing.</p>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">Pintasan Cepat /jss</div>
+        <div class="quick-list">
+          <button class="quick-btn" data-prompt="/jss cara batalin PO yang barangnya sudah diterima dan bill sudah posted">/jss Batal PO &amp; Bill</button>
+          <button class="quick-btn" data-prompt="/jss perbedaan peran admin operasional dan accounting eva">/jss Peran Admin vs EVA</button>
+          <button class="quick-btn" data-prompt="/jss cara rekonsiliasi bank klikbca pay-first">/jss Rekonsiliasi Bank BCA</button>
+          <button class="quick-btn" data-prompt="/jss alur maintenance scrap sparepart dan biaya perbaikan">/jss Maintenance &amp; Scrap</button>
+          <button class="quick-btn" data-prompt="/jss jadwal dan aturan stock opname per tanggal hitung">/jss Stock Opname</button>
+          <button class="quick-btn" data-prompt="/jss daftar 9 area sop dan wi cv java super sewing">/jss Peta 9 Area SOP/WI</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="openSettingsBtn" class="btn-secondary full">&#9881; Pengaturan Gemini API</button>
+        <p class="micro">Siap hosting di Firebase, Cloudflare, Netlify, atau GitHub Pages.</p>
+      </div>
+    </aside>
+
+    <main class="chat-area">
+      <header class="topbar">
+        <div class="topbar-info">
+          <span class="dot" id="headerDot"></span>
+          <span id="headerTitle">Tanya Andika — Siap Membantu</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="toggleJssBtn" class="btn-chip" title="Aktif/nonaktifkan mode /jss">/jss Mode</button>
+          <button id="clearBtn" class="btn-chip subtle">Bersihkan</button>
+        </div>
+      </header>
+
+      <section id="messages" class="messages">
+        <div class="msg assistant">
+          <div class="avatar">A</div>
+          <div class="bubble">
+            <p>Halo! Saya <strong>Tanya Andika</strong>. Saat ini saya berada di <strong>Mode Umum</strong>.</p>
+            <p>Untuk mengaktifkan kecerdasan <strong>SOP &amp; WI CV Java Super Sewing</strong> (Odoo baru: <code>jss-odoo.evolabs.id</code>, mencakup 19 SOP &amp; 79 WI), cukup awali atau sertakan kata kunci <code>/jss</code> di pertanyaan Anda.</p>
+            <div class="inline-examples">
+              <span class="tag">/jss cara perpanjangan sewa</span>
+              <span class="tag">/jss cetak faktur dan kirim WA</span>
+              <span class="tag">/jss urutan undo surat jalan</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <form id="chatForm" class="composer">
+        <textarea
+          id="userInput"
+          rows="1"
+          placeholder="Tulis pesan... (gunakan /jss untuk mode SOP & WI CV Java Super Sewing)"
+          autocomplete="off"
+        ></textarea>
+        <button type="submit" id="sendBtn" class="btn-send" aria-label="Kirim">Kirim</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Pengaturan Gemini AI (Opsional)</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Website ini sudah dilengkapi mesin pengetahuan <strong>SOP &amp; WI CV Java Super Sewing</strong> bawaan (langsung jalan tanpa API key). Jika ingin penalaran AI penuh untuk pertanyaan bebas, masukkan API key Gemini Anda (disimpan hanya di browser / <code>localStorage</code>).
+        </p>
+        <label class="field">
+          <span>Gemini API Key</span>
+          <input type="password" id="apiKeyInput" placeholder="AIza..." />
+        </label>
+        <label class="field">
+          <span>Model Gemini</span>
+          <input type="text" id="modelInput" value="gemini-2.5-flash" />
+        </label>
+        <div class="modal-actions">
+          <button id="saveSettingsBtn" class="btn-primary">Simpan Pengaturan</button>
+          <button id="resetKeyBtn" class="btn-secondary">Hapus API Key</button>
+        </div>
+        <p id="settingsStatus" class="status-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
